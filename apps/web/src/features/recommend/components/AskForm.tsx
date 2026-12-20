@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Button, Inline, TextField } from "../../../design-system";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 
 export interface AskFormProps {
   disabled: boolean;
@@ -15,13 +17,11 @@ export function AskForm({ disabled, onAsk }: AskFormProps) {
   }
 
   return (
-    <form onSubmit={submit}>
-      <Inline>
-        <TextField value={text} onChange={(e) => setText(e.target.value)} placeholder='e.g. "70k on Amazon"' aria-label="Your purchase" />
-        <Button type="submit" disabled={disabled || !text}>
-          Find my best card
-        </Button>
-      </Inline>
-    </form>
+    <Stack component="form" onSubmit={submit} direction={{ xs: "column", sm: "row" }} spacing={1}>
+      <TextField label="Your purchase" placeholder='e.g. "70k on Amazon"' value={text} onChange={(e) => setText(e.target.value)} />
+      <Button type="submit" size="large" disabled={disabled || !text} sx={{ flexShrink: 0 }}>
+        Find my best card
+      </Button>
+    </Stack>
   );
 }

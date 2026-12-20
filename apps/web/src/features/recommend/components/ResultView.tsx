@@ -1,5 +1,7 @@
 import type { CardResult, Recommendation } from "@card-journey/shared";
-import { Banner, Table, type Column } from "../../../design-system";
+import Alert from "@mui/material/Alert";
+import Stack from "@mui/material/Stack";
+import { DataTable, type Column } from "../../../design-system";
 import { formatInr, formatPercent } from "../../../shared/format";
 
 const columns: Column<CardResult>[] = [
@@ -12,18 +14,16 @@ const columns: Column<CardResult>[] = [
 
 export function ResultView({ result }: { result: Recommendation }) {
   return (
-    <section>
-      <Banner>
-        {result.best ? (
-          <>
-            Best card: <strong>{result.best.card_name}</strong>. You get approx. {formatInr(result.best.net_value_inr)} (
-            {formatPercent(result.best.effective_rate)}).
-          </>
-        ) : (
-          "None of your cards earn rewards here."
-        )}
-      </Banner>
-      <Table columns={columns} rows={result.ranked} rowKey={(r) => r.card_id} />
-    </section>
+    <Stack spacing={2}>
+      {result.best ? (
+        <Alert severity="success" icon={false} role="status">
+          Best card: <strong>{result.best.card_name}</strong>. You get approx. {formatInr(result.best.net_value_inr)} (
+          {formatPercent(result.best.effective_rate)}).
+        </Alert>
+      ) : (
+        <Alert severity="info" role="status">None of your cards earn rewards here.</Alert>
+      )}
+      <DataTable columns={columns} rows={result.ranked} rowKey={(r) => r.card_id} />
+    </Stack>
   );
 }
