@@ -1,4 +1,5 @@
 import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
@@ -21,7 +22,15 @@ export function WalletSection({ wallet }: { wallet: WalletState }) {
           control={<Checkbox checked={wallet.profile.amazon_prime} onChange={(e) => wallet.setAmazonPrime(e.target.checked)} />}
           label="Amazon Prime member"
         />
+        {wallet.cards.length > 0 && (
+          <Button variant="text" color="inherit" onClick={wallet.forgetWallet}>
+            Forget my cards
+          </Button>
+        )}
       </Stack>
+      <Typography variant="body2" color="text.secondary">
+        Your cards are saved only in this browser. No sign-in, no card numbers.
+      </Typography>
       {wallet.error && <Alert severity="error">{wallet.error}</Alert>}
     </Stack>
   );
