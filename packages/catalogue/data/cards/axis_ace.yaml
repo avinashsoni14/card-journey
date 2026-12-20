@@ -1,11 +1,11 @@
 card_id: axis_ace
 name: Axis Bank ACE Credit Card
 issuer: Axis Bank
-network: [VISA]
+network: [VISA]          # Axis Bank press release: launched with Google Pay and Visa
 type: credit
 reward_currency: cashback
 point_value_inr: 1.0
-annual_fee: 499          # unverified: fee is in the MITC, not the T&C read
+annual_fee: 499          # Axis MITC: renewal waived on annual spends of ₹2 lakh
 base_rate: 0.015
 highlight: 4% on Swiggy and Zomato, 1.5% on everything else
 # Source: ACE cashback T&C on axis.bank.in (rates from 20 April 2024), read 2026-12-20.

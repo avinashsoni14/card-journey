@@ -1,11 +1,11 @@
 card_id: sbi_cashback
 name: Cashback SBI Card
 issuer: SBI Card
-network: [VISA]          # unverified: not stated on the T&C pages read
+network: [VISA]          # unverified: SBI Card's official pages do not name the network
 type: credit
 reward_currency: cashback
 point_value_inr: 1.0
-annual_fee: 999          # unverified: not stated on the T&C pages read
+annual_fee: 999          # SBI Card MITC: renewal waived on annual spends of ₹2 lakh
 base_rate: 0.01
 highlight: 5% on online spends
 # Source: cardholder T&C (clause 11.1) and the revision effective 1 April 2026, read 2026-12-20.

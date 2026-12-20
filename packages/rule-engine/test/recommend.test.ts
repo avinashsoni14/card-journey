@@ -81,6 +81,12 @@ describe("rules", () => {
     expect(r.net_value_inr).toBe(0);
   });
 
+  it("gives no Amazon Pay ICICI rewards on education", () => {
+    const fees: Query = { ...amazon70k, merchant: null, category: "education", amount: 50_000 };
+    const r = evaluateCard(icici, { card_id: icici.card_id }, fees, { amazon_prime: true });
+    expect(r.eligible).toBe(false);
+  });
+
   it("adds a matching offer, respecting max discount", () => {
     const offer: Offer = {
       offer_id: "amazon_icici_test",

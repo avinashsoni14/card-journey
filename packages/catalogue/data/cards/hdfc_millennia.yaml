@@ -1,11 +1,11 @@
 card_id: hdfc_millennia
 name: HDFC Bank Millennia Credit Card
 issuer: HDFC Bank
-network: [VISA, MASTERCARD]   # unverified: networks not named on the pages read
+network: [VISA, MASTERCARD]   # unverified: HDFC Bank's official pages do not name the network
 type: credit
 reward_currency: cashback
 point_value_inr: 1.0     # 1 CashPoint = ₹1 against the statement (₹0.30 for travel/catalogue)
-annual_fee: 1000
+annual_fee: 1000         # waived on annual spends of ₹1 lakh
 base_rate: 0.01
 highlight: 5% on Amazon, Flipkart, Swiggy and Zomato (capped)
 # Source: Millennia product page on hdfc.bank.in and the card T&C, read 2026-12-20.

@@ -8,10 +8,12 @@ point_value_inr: 1.0
 annual_fee: 0
 base_rate: 0.01
 highlight: 5% on Amazon for Prime members, no cap
-# Source: product page and FAQ on icici.bank.in, read 2026-12-20.
-# "No limit on earnings". Amazon Pay partner spends must use "Login and Pay with Amazon".
-# Unverified: the full T&C page (tnc-for-amazon-pay) could not be read; EMI purchases on
-# Amazon also earn nothing, but EMI is a query flag, not a category, so the engine does not apply it yet.
+# Source: card T&C section XXIV (updated 12 Oct 2026) and MITC (updated 10 Jul 2026, no joining
+# or annual fee) on icici.bank.in, read 2026-12-20. Network from the product page card image.
+# "No limit on earnings". Gold coins on Amazon earn nothing. The 2% applies to digitally
+# fulfilled categories (recharges, bill payments) and partners via "Login and Pay with Amazon Pay".
+# Not modelled: international spends earn nothing from 11 Oct 2025 (no international flag yet);
+# EMI transactions earn nothing (EMI is a query flag, not a category).
 rules:
   - id: amazon_prime
     match: { merchant: amazon, profile: { amazon_prime: true } }
@@ -25,8 +27,10 @@ rules:
 exclusions:
   - category: fuel
   - category: rent
-  - category: gold
+  - category: gold          # also silver and any precious metal
   - category: tax_payment
+  - category: education     # from 11 Oct 2025
+  - category: utilities     # outside Amazon, from 11 Oct 2025
 min_txn_amount: 0
 last_verified: 2026-12-20
-source_url: https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card/faq
+source_url: https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/docs/pdf/tc-for-amazon-pay-credit-card.pdf
