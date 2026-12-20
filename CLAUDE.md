@@ -346,6 +346,24 @@ Commands (from the repo root):
 
 API settings go in `apps/api/.env` (see `.env.example`); never commit real tokens.
 
+### Commit messages
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>(<optional scope>): <subject in imperative, lower case, no full stop>
+
+<optional body: what and why>
+
+<optional footer: BREAKING CHANGE: ..., Refs: #12>
+```
+
+- Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`, `style`, `revert`.
+- Scopes match the workspace folders: `web`, `api`, `whatsapp`, `rule-engine`, `catalogue`, `query-parser`, `shared`, or `repo` for root config.
+- Examples: `feat(rule-engine): add split optimiser`, `fix(query-parser): parse "1.5 lakh"`, `docs: describe repo layout`.
+- Subject at most 72 characters. Breaking changes use `!` after the type (`feat(api)!: ...`) or a `BREAKING CHANGE:` footer.
+- PR titles follow the same format, because PRs are squash-merged and the PR title becomes the commit on `main`.
+
 ## 9. WhatsApp reply format rules
 
 - Lead with the best card and the ₹ value. One line.
