@@ -1,0 +1,32 @@
+/* Component styles. Use only tokens from tokens.css; no raw colours or sizes. */
+body { margin: 0; font-family: var(--ds-font-family); color: var(--ds-color-text); background: var(--ds-color-bg); }
+
+.ds-page { max-width: 720px; margin: 0 auto; padding: var(--ds-space-4); }
+.ds-stack { display: flex; flex-direction: column; }
+.ds-heading-1 { font-size: var(--ds-font-size-xl); margin: 0 0 var(--ds-space-2); }
+.ds-heading-2 { font-size: var(--ds-font-size-lg); margin: var(--ds-space-6) 0 var(--ds-space-3); }
+.ds-text { font-size: var(--ds-font-size-md); margin: 0; }
+.ds-text--muted { color: var(--ds-color-text-muted); }
+.ds-text--danger { color: var(--ds-color-danger); }
+
+.ds-button { padding: var(--ds-space-3) var(--ds-space-4); font-size: var(--ds-font-size-md); border-radius: var(--ds-radius-md); border: 1px solid var(--ds-color-primary); background: var(--ds-color-primary); color: var(--ds-color-primary-contrast); cursor: pointer; }
+.ds-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-button--secondary { background: var(--ds-color-surface); color: var(--ds-color-primary); }
+
+.ds-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--ds-space-2); }
+.ds-tile { padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface); font-size: var(--ds-font-size-sm); cursor: pointer; }
+.ds-tile--selected { border-color: var(--ds-color-primary); background: var(--ds-color-primary-subtle); }
+
+.ds-text-field { flex: 1; min-width: 200px; padding: var(--ds-space-3); font-size: var(--ds-font-size-md); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); }
+
+.ds-checkbox { display: flex; gap: var(--ds-space-2); align-items: flex-start; padding: var(--ds-space-2) 0; }
+
+.ds-list { list-style: none; padding: 0; margin: var(--ds-space-3) 0; }
+.ds-list > li { border-bottom: 1px solid var(--ds-color-border-subtle); }
+
+.ds-banner { padding: var(--ds-space-3); border-radius: var(--ds-radius-md); background: var(--ds-color-success-subtle); margin: var(--ds-space-3) 0; }
+
+.ds-table { width: 100%; border-collapse: collapse; font-size: var(--ds-font-size-sm); }
+.ds-table th, .ds-table td { text-align: left; padding: var(--ds-space-2); border-bottom: 1px solid var(--ds-color-border-subtle); }
+
+.ds-inline { display: flex; gap: var(--ds-space-2); flex-wrap: wrap; align-items: center; }

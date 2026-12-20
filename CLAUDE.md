@@ -317,10 +317,8 @@ Frontend and backend live together in this one repo as a **pnpm workspace**, all
 
 ```
 apps/
-  web/            React + Vite web app (Journey B). Dev server proxies /api/* to the API.
-  api/            Node.js + Fastify core API: REST endpoints and the WhatsApp webhook (Journey A).
-    src/routes/     /cards/banks, /cards/catalogue, /recommend
-    src/whatsapp/   webhook (verify + receive) and the WhatsApp reply formatter
+  web/            React + Vite web app (Journey B). Feature folders + design system; see apps/web/CLAUDE.md.
+  api/            Node.js + Fastify core API and WhatsApp webhook (Journey A). Clean architecture; see apps/api/CLAUDE.md.
 packages/
   shared/         Types shared by everything: Query, Card, Offer, CardResult, Recommendation
   rule-engine/    Pure recommend() / evaluateCard(); no I/O (section 6)
@@ -345,6 +343,20 @@ Commands (from the repo root):
 | `pnpm build` | Production build of the web app |
 
 API settings go in `apps/api/.env` (see `.env.example`); never commit real tokens.
+
+## 8b. Coding standards (read before writing code)
+
+These rules apply to every change, by people or AI assistants.
+
+1. **Do not invent new patterns.** Before writing code, find the closest existing example in the repo and copy its structure, naming and style. If nothing fits, follow the standard for that layer below. A genuinely new pattern needs Avinash's agreement first and must then be added to this file.
+2. **One fixed pattern per kind of thing.** Use cases, repositories, routes, React features, hooks and design-system components each have exactly one shape, described in `apps/api/CLAUDE.md` and `apps/web/CLAUDE.md`. Follow it every time.
+3. **Backend: clean architecture.** Dependencies point inwards: `interfaces` → `application` → `domain`. Infrastructure implements domain ports. Business rules never import Fastify, file system, database or HTTP code.
+4. **Frontend: feature-wise folders.** Code for a feature (wallet, recommend, auth, history, ...) lives in `apps/web/src/features/<feature>/`. Features talk to each other only through their `index.ts`.
+5. **Frontend: always use the design system.** All UI is built from `apps/web/src/design-system` components and tokens. No raw colours, sizes or one-off CSS in features. If a component is missing, add it to the design system first, then use it.
+6. **Standards over cleverness:** TypeScript `strict`, no `any`, small functions with one job, descriptive names, no dead code, no commented-out code. Pure functions where possible.
+7. **Naming:** files `kebab-case.ts` in the backend and packages; React components `PascalCase.tsx`; hooks `useThing.ts`; types and classes `PascalCase`; functions and variables `camelCase`; data keys from the spec (`card_id`, `net_value_inr`) stay `snake_case`.
+8. **Every change ships with tests** at the right level (rule engine and use cases unit-tested; routes via `app.inject`). `pnpm test` and `pnpm typecheck` must pass before a PR.
+9. Keep this file and the app-level CLAUDE.md files up to date in the same PR when a convention changes.
 
 ### Commit messages
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildServer } from "../src/server";
-import { formatRecommendation } from "../src/whatsapp/format";
+import { createContainer } from "../src/container";
+import { buildServer } from "../src/interfaces/http/server";
+import { formatRecommendation } from "../src/interfaces/whatsapp/reply-formatter";
 
 process.env.NODE_ENV = "test";
 const wallet = ["amazon_pay_icici", "sbi_cashback", "axis_ace", "hdfc_millennia"].map((card_id) => ({ card_id }));
 
 describe("api", () => {
-  const app = buildServer();
+  const app = buildServer(createContainer({ clock: { today: () => "2026-12-20" } }));
 
   it("lists the catalogue for a bank", async () => {
     const res = await app.inject({ method: "GET", url: "/cards/catalogue?bank=ICICI" });
