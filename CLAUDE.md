@@ -1,0 +1,361 @@
+# Card Journey (Web App + WhatsApp Bot): Context File
+
+> Purpose of this file: give any developer (or AI coding assistant) everything needed to build the product without asking again. Keep it updated as decisions change.
+
+## 1. What we are building
+
+**Card Journey** is a card advisor that answers one question well, through **two journeys**:
+
+- **Journey A: WhatsApp chat bot** (section 3): ask in chat, get the best card in one reply.
+- **Journey B: Web app** (section 4): a website with a visual card picker, a query form and a detailed comparison view.
+
+Both journeys share the **same backend**: one card catalogue, one rule engine, one user wallet. A user who adds cards on the web sees the same cards on WhatsApp (accounts are linked by mobile number).
+
+The question:
+
+**"I am about to spend ₹X at merchant Y. Which of my cards gives me the best return?"**
+
+The user registers the cards they own once. Every query after that is run through a **rule engine** that holds the reward rules and current offers for every supported card. The engine computes the net value each owned card would give for that transaction, ranks them, and the bot or web app shows the best card, the expected savings, and any conditions.
+
+Primary market: India (INR, Indian card issuers, merchants such as Amazon, Flipkart, Swiggy, Zomato, MakeMyTrip).
+
+## 2. Users and goals
+
+- **User:** a person holding 2 to 10 credit or debit cards who wants to maximise rewards without remembering every card's rules.
+- **Goal (WhatsApp):** a correct answer in one reply, in under 5 seconds.
+- **Goal (Web):** the same answer plus a clear side-by-side comparison, and easy wallet management.
+- **Non-goals (v1):** making payments, reading bank statements, applying for new cards, storing card numbers.
+
+## 3. Journey A: WhatsApp chat bot
+
+### 3.1 Onboarding (first message from a new number)
+
+Cards are **selected from the bot's own catalogue list**, not typed. This avoids spelling mistakes and guarantees every saved card maps to a card the rule engine knows.
+
+```
+Bot:  Hi! I help you pick the best card for every purchase.
+      How many credit/debit cards do you use?
+      [ 1-2 ]  [ 3-5 ]  [ 6+ ]                      <- reply buttons
+User: taps 3-5
+Bot:  Let's add your cards. Pick the bank of card 1:
+      [ Choose bank ]                              <- list message
+        HDFC Bank / SBI Card / ICICI Bank / Axis Bank / Kotak /
+        American Express / IDFC FIRST / AU Bank / Other banks...
+User: picks ICICI Bank
+Bot:  Which ICICI card?
+      [ Choose card ]                              <- list message
+        Amazon Pay ICICI / Coral / Rubyx / Sapphiro / Emeralde /
+        MakeMyTrip ICICI / More ICICI cards...
+User: picks Amazon Pay ICICI
+Bot:  Added Amazon Pay ICICI. Add another card?
+      [ Add another ]  [ Done ]
+...repeat until Done...
+Bot:  You have 4 cards saved:
+      1. Amazon Pay ICICI   2. SBI Cashback
+      3. Axis ACE           4. HDFC Millennia
+      [ Looks good ]  [ Edit ]
+User: taps Looks good
+Bot:  One quick question that changes rewards:
+      Are you an Amazon Prime member?  [ Yes ]  [ No ]
+Bot:  All set. Ask me anything like:
+      "70k on Amazon" or "Swiggy order 800" or "flight 25000 on MMT"
+```
+
+Rules:
+- The bank and card lists come straight from the card catalogue (section 6.2), so the bot can only offer cards the rule engine supports.
+- WhatsApp list messages hold at most 10 rows, so the flow goes **bank first, then card**. If a bank has more than 9 cards, show the 9 most popular plus a "More <bank> cards..." row that opens the next page. Banks work the same way ("Other banks...").
+- Reply buttons hold at most 3 options; use them for count, Add another / Done, and Yes / No questions.
+- Optional upgrade: a **WhatsApp Flow** (form screen) with a bank dropdown and a multi-select checkbox list of cards, so several cards can be picked on one screen. Use it if the WhatsApp Business account has Flows enabled; fall back to list messages otherwise.
+- The count question only sets expectations ("Card 1 of ~4"); the user can always add more or stop early with Done.
+- If the user's card is not in the list, offer a "My card isn't listed" row: save it as a request for the admin to add, and leave it out of comparisons until it is added.
+- Only ask profile questions that affect a rule for a card they own (Prime membership, card variant, spend so far this cycle).
+- Never ask for or store card numbers, CVV, expiry, or OTPs. If a user sends one, reply that it is not needed and delete the message from storage.
+
+### 3.2 Recommendation query
+
+```
+User: I have to do a transaction of 70K on Amazon, which card?
+Bot:  Best card: Amazon Pay ICICI
+      You get about ₹3,500 back (5% for Prime members, no cap).
+
+      Your other cards:
+      2. SBI Cashback: ₹3,500 at 5%, but the cap is ₹5,000/cycle (check what you've used)
+      3. Axis Ace: ₹1,050 (1.5%)
+      4. HDFC Millennia: ₹1,000 (5%, but capped at ₹1,000/cycle)
+
+      Tip: No-cost EMI on HDFC for this product may be worth more if you need EMI.
+      Reply "details" for the breakdown or "split" to split across cards.
+```
+
+(Numbers above are illustrative; real values come from the rule engine data.)
+
+### 3.3 Other intents
+
+| Intent | Example | Behaviour |
+|---|---|---|
+| Add card | "add card" | open the bank → card selection lists, confirm, save |
+| Remove card | "remove card" | show saved cards as a list, pick one, confirm, remove |
+| List cards | "my cards" | list saved cards |
+| Update profile | "I cancelled Prime" | update flag |
+| Cycle spend | "I've spent 40k on SBI Cashback this month" | store spend so caps are applied |
+| Details | "details" | full breakdown of last answer |
+| Split | "split" | best allocation across cards when caps apply |
+| Help | "help" | examples |
+| Unknown | anything else | short help + example queries |
+
+## 4. Journey B: Web app
+
+### 4.1 Pages
+
+| Page | Purpose |
+|---|---|
+| Landing | What it does, "Find my best card" button, sign in |
+| Sign in | Mobile number + OTP (same number links to the WhatsApp wallet) |
+| My cards (wallet) | Add, remove and view saved cards; profile toggles (Amazon Prime, etc.) |
+| Ask | Transaction form; result shown on the same page |
+| Result details | Full breakdown and comparison for one query |
+| History | Past queries and their answers (optional, v1.1) |
+
+### 4.2 Onboarding: adding cards
+
+Same rule as WhatsApp: cards are **selected from the catalogue, not typed**, and the user picks the **bank first**.
+
+1. "How many cards do you use?" (optional, a simple number stepper; it only shows progress like "2 of 4 added").
+2. **Bank grid:** tiles with bank logos (HDFC, SBI Card, ICICI, Axis, Kotak, Amex, IDFC FIRST, AU, ...), plus a search box to filter banks.
+3. Tap a bank → a **card grid for that bank** with card images, card name, annual fee and a one-line highlight ("5% on Amazon"). Cards are **multi-select checkboxes**, so several cards from one bank can be added at once.
+4. "Add cards from another bank" or "Done".
+5. **Review screen:** all selected cards; remove any; then profile questions that matter for those cards only (Prime member? card variant?).
+6. "My card isn't listed" link → request form (bank + card name) for the admin.
+
+No card numbers, CVV or expiry, ever.
+
+### 4.3 Asking a question
+
+Form fields (with a free-text box as an alternative, parsed by the same query parser as WhatsApp):
+
+- **Amount** (₹, with Indian digit grouping as you type)
+- **Merchant** (autocomplete from the merchant table: Amazon, Flipkart, Swiggy, ...) or **Category** if no merchant
+- **Online / In-store**
+- **EMI?** toggle
+- Advanced (collapsed): spend already made on each card this cycle, to apply caps accurately
+
+### 4.4 Result view
+
+- **Top card banner:** card image, name, "You get approx. ₹3,500 (5%)", key condition.
+- **Comparison table:** every owned card, ranked, with columns: rule applied, reward, cap status, offers, net ₹ value, effective %.
+- **Expandable breakdown** per card (renders the rule engine trace from section 6.6).
+- **Split suggestion** when a cap cuts in.
+- **Active offers** for that merchant, including ones for cards the user does not own (marked "not in your wallet"; optional, v1.1).
+- "Rules last verified on <date>" note, with a warning if older than 60 days.
+
+### 4.5 Web-specific notes
+
+- Mobile-first responsive layout; most users will open it on a phone.
+- Show results instantly on the same page (no page reload).
+- Sign in is required to save a wallet; a guest can try a one-off query by picking cards without saving.
+
+## 5. Query understanding (shared)
+
+Extract from free text (LLM or rules, output must be strict JSON):
+
+```json
+{
+  "amount": 70000,
+  "currency": "INR",
+  "merchant": "amazon",
+  "category": "online_shopping",
+  "channel": "online",          // online | offline | app | upi
+  "sub_context": null,          // e.g. "amazon_pay_balance", "flights", "fuel"
+  "emi_requested": false,
+  "date": "2026-12-20"
+}
+```
+
+- Parse "70K", "70k", "70,000", "₹70000", "70 thousand", "1.2L" into a number.
+- Map merchant to a canonical merchant id and a category using a merchant table (amazon → online_shopping, swiggy → food_delivery, irctc → travel_rail, HPCL → fuel).
+- If amount or merchant is missing, ask one short follow-up question.
+- The LLM only parses. **It never decides the reward value.** All math is deterministic in the rule engine.
+
+## 6. Rule engine (shared)
+
+### 6.1 Principle
+
+Deterministic, data-driven, explainable. Every recommendation must be reproducible from the stored rules plus the query plus the user profile, and the bot must be able to show the breakdown.
+
+### 6.2 Card catalogue data model
+
+```yaml
+card_id: amazon_pay_icici
+name: Amazon Pay ICICI Bank Credit Card
+issuer: ICICI
+network: [VISA]
+type: credit            # credit | debit
+reward_currency: cashback   # cashback | points | miles
+point_value_inr: 1.0        # ₹ value of 1 unit of reward (for points cards)
+annual_fee: 0
+base_rate: 0.01             # applies when nothing else matches
+rules:
+  - id: amazon_prime
+    match: { merchant: amazon, profile: { amazon_prime: true } }
+    rate: 0.05
+    cap: null               # ₹ per period, null = uncapped
+    cap_period: null        # statement_cycle | month | quarter | year
+  - id: amazon_non_prime
+    match: { merchant: amazon, profile: { amazon_prime: false } }
+    rate: 0.03
+  - id: amazon_pay_partners
+    match: { category: amazon_pay_partner }
+    rate: 0.02
+exclusions:                 # no rewards at all
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+min_txn_amount: 0
+last_verified: 2026-12-01
+source_url: https://...     # issuer's official T&C page
+```
+
+### 6.3 Offers data model (time-bound, stackable on top of card rewards)
+
+```yaml
+offer_id: amazon_hdfc_dec26
+card_match: { issuer: HDFC, type: credit }   # or explicit card_ids
+merchant: amazon
+type: instant_discount     # instant_discount | cashback | bonus_points | no_cost_emi
+value: { percent: 0.10, max_discount: 1500 }
+min_txn_amount: 5000
+emi_only: false
+valid_from: 2026-12-15
+valid_to: 2026-12-25
+per_user_limit: 1
+stacks_with_card_rewards: true
+source_url: https://...
+```
+
+### 6.4 Evaluation algorithm (per owned card)
+
+1. **Eligibility:** drop the card if the category is excluded, or if the network is not accepted at the merchant.
+2. **Pick the reward rule:** the most specific matching rule wins (merchant > category > channel > base). If several match at the same level, take the highest rate.
+3. **Compute reward:** `reward = amount × rate`.
+4. **Apply caps:** `reward = min(reward, cap − used_this_period)` using the user's stored cycle spend if known. If unknown, assume zero used and flag "cap may apply".
+5. **Convert to ₹:** `reward_inr = reward × point_value_inr` (points and miles cards).
+6. **Add offers:** for each active offer that matches card, merchant, date and min amount, add its ₹ value (respecting max discount, EMI-only flags).
+7. **Add milestone value (optional):** if the spend crosses a milestone threshold for the user (needs cycle/annual spend), add the pro-rated milestone benefit, and label it.
+8. **Subtract costs:** forex markup for international txns, surcharge (fuel, rent, wallet) if any.
+9. **Net value** = rewards + offers + milestone − costs.
+10. **Effective rate** = net value ÷ amount.
+
+### 6.5 Ranking and tie-breaks
+
+- Sort by net value (₹), highest first.
+- Ties: prefer instant discount over cashback over points (cash in hand first), then uncapped over capped, then the card with the lower chance of hitting its cap.
+- If the best card is capped below the full amount, run the **split optimiser**: greedily assign amount to the highest marginal-rate card until its cap is hit, then move on. Offer this as "split" rather than default, because many merchants do not allow split payments.
+
+### 6.6 Explainability
+
+Each result carries a trace:
+
+```json
+{
+  "card_id": "sbi_cashback",
+  "rule_applied": "online_5pct",
+  "gross_reward": 3500,
+  "cap_applied": true,
+  "cap_remaining": 5000,
+  "offers_applied": [],
+  "net_value_inr": 3500,
+  "effective_rate": 0.05,
+  "warnings": ["Cap ₹5,000 per statement cycle; shared with all online spends"]
+}
+```
+
+The "details" command renders this trace in plain text.
+
+## 7. Data: keeping rules accurate
+
+- Card reward rules and offers change often. Every rule and offer stores `source_url` and `last_verified`.
+- Rules older than 60 days are flagged as "may be outdated" in the reply.
+- Sources: issuer official product and T&C pages, merchant offer pages (Amazon/Flipkart bank offers). Third-party blogs only as hints, never as the source of truth.
+- Start with a curated catalogue of the 30 to 50 most common Indian cards; admin can add cards via YAML/JSON files or an admin sheet.
+- Offers have expiry dates; a daily job deactivates expired ones.
+
+## 8. Architecture (suggested)
+
+```
+ WhatsApp user                                   Web user (browser / phone)
+      │                                                   │
+ WhatsApp Business Cloud API ──webhook──┐       Web frontend (Next.js / React)
+                                        ▼                 │ HTTPS (JSON)
+                               ┌────────────────────────────────────────┐
+                               │ Core API (Node/TS or Python FastAPI)   │
+                               │  ├── WhatsApp adapter                  │
+                               │  │    (state machine, list/buttons,    │
+                               │  │     WhatsApp text formatter)        │
+                               │  ├── Web endpoints (REST)              │
+                               │  │    /auth/otp, /cards/catalogue,     │
+                               │  │    /wallet, /recommend, /history    │
+                               │  ├── Query parser (LLM → strict JSON)  │
+                               │  ├── Rule engine (pure functions)      │
+                               │  └── Storage (Postgres)                │
+                               │       users (mobile, profile flags)    │
+                               │       user_cards (user, card, spend)   │
+                               │       cards, rules, offers, merchants  │
+                               │       query_log                        │
+                               └────────────────────────────────────────┘
+```
+
+- **One rule engine, two front doors.** Both journeys call the same `recommend(query, wallet, profile)` function and get the same ranked result + trace. Only the presentation differs.
+- **Shared wallet:** the user is identified by mobile number. WhatsApp gives the number directly; the web app verifies it by OTP. Same number = same wallet.
+- **Catalogue API:** `/cards/catalogue?bank=HDFC` returns the bank's cards with image, fee and highlight; used by the web card grid and the WhatsApp list builder alike.
+- WhatsApp Cloud API: 24-hour customer-service window; replies within the window are free-form text. Use interactive list/buttons for card selection.
+- Keep the rule engine a pure library with no I/O so it can be tested with fixtures.
+- Store as little personal data as possible; support "delete my data" on both journeys.
+
+## 9. WhatsApp reply format rules
+
+- Lead with the best card and the ₹ value. One line.
+- Then the other owned cards, ranked, one line each.
+- Then at most one tip (offer, EMI, cap warning).
+- Use ₹ with Indian digit grouping (₹70,000, ₹1,20,000).
+- No more than ~12 lines; WhatsApp bold with `*text*` for the card name.
+- Always say "approx." and note caps or conditions that the bot could not verify.
+
+## 10. Edge cases
+
+- User owns only one card: still answer, plus show the effective rate.
+- No card earns anything (e.g. rent, fuel exclusions): say so and suggest the least-cost option.
+- Debit cards: usually low or zero rewards; include them but they rarely win.
+- Amazon Pay balance / gift card loads, wallet loads: different category, often excluded.
+- International merchants: include forex markup.
+- EMI: compare no-cost EMI offers separately; rewards often do not apply on EMI.
+- Ambiguous merchant ("online shopping 5k"): use category rules and say so.
+- Amount above card limit: the bot does not know limits; add a note only if the user stored one.
+
+## 11. Testing
+
+- Unit tests for the rule engine with fixture cards and queries, including caps, exclusions, offers and ties.
+- Golden test: "70K on Amazon" with the sample 4-card wallet must rank Amazon Pay ICICI first for a Prime user.
+- Parser tests for amount formats and merchant aliases.
+- Parity test: the same query and wallet must give the same ranking on web and WhatsApp.
+
+## 12. Open decisions
+
+- Personal use only, or open to other users? (affects privacy, scale, WhatsApp verification)
+- Which journey to build first (suggestion: rule engine + web app first, since it is easier to test, then the WhatsApp adapter).
+- Web stack and hosting.
+- LLM provider for query parsing.
+- Who maintains the card catalogue and how often.
+- Which cards Avinash holds (seed the first wallet and tests).
+
+## Appendix: worked example
+
+Query: ₹70,000 on Amazon, Prime member, cards: Amazon Pay ICICI, SBI Cashback, Axis Ace, HDFC Millennia. Rates below are **illustrative placeholders to show the method; verify each against the issuer's current T&C before loading into the engine.**
+
+| Card | Rule | Gross | Cap | Net |
+|---|---|---|---|---|
+| Amazon Pay ICICI | Amazon, Prime, 5% | ₹3,500 | none | ₹3,500 |
+| SBI Cashback | Online 5% | ₹3,500 | ₹5,000/cycle | ₹3,500 if cap unused |
+| HDFC Millennia | Amazon 5% | ₹3,500 | ₹1,000/cycle | ₹1,000 |
+| Axis Ace | Base 1.5% | ₹1,050 | none | ₹1,050 |
+
+Result: tie at ₹3,500 between Amazon Pay ICICI and SBI Cashback; tie-break picks Amazon Pay ICICI because it is uncapped, so it does not use up SBI Cashback's cap for other online spends this cycle.
