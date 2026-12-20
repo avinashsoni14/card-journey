@@ -65,6 +65,15 @@ describe("rules", () => {
     expect(r.net_value_inr).toBe(50);
   });
 
+  it("caps Myntra at ₹4,000 per quarter on Flipkart Axis", () => {
+    const flipkartAxis = catalogue.find((c) => c.card_id === "flipkart_axis")!;
+    const myntra: Query = { ...amazon70k, merchant: "myntra" };
+    const r = evaluateCard(flipkartAxis, { card_id: flipkartAxis.card_id }, myntra, {});
+    expect(r.rule_applied).toBe("myntra_7_5pct");
+    expect(r.gross_reward).toBe(5250);
+    expect(r.net_value_inr).toBe(4000);
+  });
+
   it("excludes fuel", () => {
     const fuel: Query = { ...amazon70k, merchant: "hpcl", category: "fuel", channel: "offline", amount: 3000 };
     const r = evaluateCard(icici, { card_id: icici.card_id }, fuel, {});

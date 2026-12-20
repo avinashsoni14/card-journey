@@ -21,6 +21,7 @@ describe("catalogue", () => {
   it("lists banks and their cards", () => {
     expect(listBanks(cards)).toContain("ICICI");
     expect(cardsForBank(cards, "icici").map((c) => c.card_id)).toEqual(["amazon_pay_icici"]);
+    expect(cardsForBank(cards, "axis bank").map((c) => c.card_id)).toEqual(["axis_ace", "flipkart_axis"]);
   });
 
   it("loads merchants", () => {
