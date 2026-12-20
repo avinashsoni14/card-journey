@@ -9,6 +9,11 @@
   category: online_shopping
   channel: online
   aliases: [flipkart, fk]
+- id: myntra
+  name: Myntra
+  category: online_shopping
+  channel: online
+  aliases: [myntra]
 - id: swiggy
   name: Swiggy
   category: food_delivery
@@ -18,12 +23,22 @@
   name: Zomato
   category: food_delivery
   channel: online
-  aliases: [zomato, blinkit]
+  aliases: [zomato]
+- id: blinkit
+  name: Blinkit
+  category: quick_commerce
+  channel: online
+  aliases: [blinkit]
 - id: makemytrip
   name: MakeMyTrip
   category: travel
   channel: online
   aliases: [makemytrip, mmt]
+- id: cleartrip
+  name: Cleartrip
+  category: travel
+  channel: online
+  aliases: [cleartrip]
 - id: irctc
   name: IRCTC
   category: travel_rail
