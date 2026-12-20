@@ -1,5 +1,5 @@
-// First cut of the web journey: guest wallet (bank -> cards), Ask, Result.
-// Sign-in, saved wallet and the full result view come next (CLAUDE.md section 4).
+// Web journey: wallet (bank -> cards, saved in this browser), Ask, Result.
+// The full result view comes next (CLAUDE.md section 4).
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";

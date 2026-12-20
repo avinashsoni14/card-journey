@@ -9,7 +9,7 @@
 - **Journey A: WhatsApp chat bot** (section 3): ask in chat, get the best card in one reply.
 - **Journey B: Web app** (section 4): a website with a visual card picker, a query form and a detailed comparison view.
 
-Both journeys share the **same backend**: one card catalogue, one rule engine, one user wallet. A user who adds cards on the web sees the same cards on WhatsApp (accounts are linked by mobile number).
+Both journeys share the **same backend**: one card catalogue and one rule engine. Wallets are kept per journey: the web app has **no sign-in** and keeps the wallet in the browser's local storage; WhatsApp keeps it server-side against the chat's mobile number. The two wallets are not linked.
 
 The question:
 
@@ -109,9 +109,8 @@ Bot:  Best card: Amazon Pay ICICI
 
 | Page | Purpose |
 |---|---|
-| Landing | What it does, "Find my best card" button, sign in |
-| Sign in | Mobile number + OTP (same number links to the WhatsApp wallet) |
-| My cards (wallet) | Add, remove and view saved cards; profile toggles (Amazon Prime, etc.) |
+| Landing | What it does, "Find my best card" button |
+| My cards (wallet) | Add, remove and view saved cards; profile toggles (Amazon Prime, etc.); "Forget my cards" |
 | Ask | Transaction form; result shown on the same page |
 | Result details | Full breakdown and comparison for one query |
 | History | Past queries and their answers (optional, v1.1) |
@@ -152,7 +151,8 @@ Form fields (with a free-text box as an alternative, parsed by the same query pa
 
 - Mobile-first responsive layout; most users will open it on a phone.
 - Show results instantly on the same page (no page reload).
-- Sign in is required to save a wallet; a guest can try a one-off query by picking cards without saving.
+- **No sign-in.** The wallet (selected cards + profile flags) is saved in the browser's `localStorage` under the versioned key `card-journey.wallet.v1`, so it survives reloads on that browser only. Only catalogue data is stored, never card numbers. "Forget my cards" removes the key ("delete my data").
+- The web app sends the wallet with each `/recommend` call; the API keeps no web wallet.
 
 ## 5. Query understanding (shared)
 
@@ -292,8 +292,8 @@ The "details" command renders this trace in plain text.
                                │  │    (state machine, list/buttons,    │
                                │  │     WhatsApp text formatter)        │
                                │  ├── Web endpoints (REST)              │
-                               │  │    /auth/otp, /cards/catalogue,     │
-                               │  │    /wallet, /recommend, /history    │
+                               │  │    /cards/catalogue, /recommend     │
+                               │  │    (web wallet lives in the browser)│
                                │  ├── Query parser (LLM → strict JSON)  │
                                │  ├── Rule engine (pure functions)      │
                                │  └── Storage (Postgres)                │
@@ -305,7 +305,7 @@ The "details" command renders this trace in plain text.
 ```
 
 - **One rule engine, two front doors.** Both journeys call the same `recommend(query, wallet, profile)` function and get the same ranked result + trace. Only the presentation differs.
-- **Shared wallet:** the user is identified by mobile number. WhatsApp gives the number directly; the web app verifies it by OTP. Same number = same wallet.
+- **Wallets:** the web wallet lives in the browser's local storage (no sign-in, no accounts) and is sent with each request. The WhatsApp wallet is stored server-side against the number WhatsApp provides.
 - **Catalogue API:** `/cards/catalogue?bank=HDFC` returns the bank's cards with image, fee and highlight; used by the web card grid and the WhatsApp list builder alike.
 - WhatsApp Cloud API: 24-hour customer-service window; replies within the window are free-form text. Use interactive list/buttons for card selection.
 - Keep the rule engine a pure library with no I/O so it can be tested with fixtures.

@@ -13,9 +13,10 @@ src/
     components/        App composites built from MUI (SelectableTile, DataTable)
     index.ts           Public exports
   features/
-    <feature>/         e.g. wallet, recommend; later auth, history
+    <feature>/         e.g. wallet, recommend; later history
       api.ts             Calls to the API for this feature (via shared/http.ts)
       use<Thing>.ts      Hooks holding the feature's state and logic
+      storage.ts         Optional: browser localStorage for this feature (load/save/clear, versioned key)
       types.ts           Feature-only types (shared API types come from @card-journey/shared)
       components/        Feature components, built only from design-system components
       index.ts           Public surface; other code imports the feature only from here
@@ -31,6 +32,7 @@ src/
 - **Imports:** one component per import path (`import Button from "@mui/material/Button"`), which keeps the dev server fast.
 - **Composite pattern:** when the same MUI arrangement is needed in two places, make it a component in `design-system/components/` (one per file, typed `Props` interface, built only from MUI) and export it from `design-system/index.ts`.
 - **Data flow:** components stay presentational; API calls live in the feature's `api.ts`; state and side effects live in hooks (`useWallet`, `useRecommendation`). Components receive data and callbacks as props.
+- **Local storage:** only a feature's `storage.ts` touches `localStorage`, copying `features/wallet/storage.ts`: one versioned key, a type guard on load, an empty default on bad data, errors swallowed so the page keeps working. The feature's hook loads it in a `useState` initialiser and saves in a `useEffect`. Never store card numbers or other secrets. There is no sign-in on the web.
 - **Money and numbers:** always format with `shared/format.ts` (Indian digit grouping). Never compute rewards in the browser; the API's rule engine is the single source of truth.
 - **Accessibility:** use MUI's `label` props (TextField `label`, FormControlLabel), toggles use `aria-pressed`, result messages use `role="status"`.
 - **Mobile first:** design for a phone width first (CLAUDE.md section 4.5); use responsive `sx` / Stack props (`direction={{ xs: "column", sm: "row" }}`).
