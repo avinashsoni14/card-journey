@@ -1,4 +1,5 @@
-import { Tile, TileGrid } from "../../../design-system";
+import Box from "@mui/material/Box";
+import { SelectableTile } from "../../../design-system";
 
 export interface BankGridProps {
   banks: string[];
@@ -8,12 +9,12 @@ export interface BankGridProps {
 
 export function BankGrid({ banks, selected, onSelect }: BankGridProps) {
   return (
-    <TileGrid>
+    <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 1 }}>
       {banks.map((bank) => (
-        <Tile key={bank} selected={bank === selected} onClick={() => onSelect(bank)}>
+        <SelectableTile key={bank} selected={bank === selected} onClick={() => onSelect(bank)}>
           {bank}
-        </Tile>
+        </SelectableTile>
       ))}
-    </TileGrid>
+    </Box>
   );
 }
