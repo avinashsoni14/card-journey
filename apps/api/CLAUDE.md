@@ -8,7 +8,7 @@ Node.js + Fastify + TypeScript, organised as **clean architecture**. Read the ro
 src/
   domain/            Ports (interfaces) and domain errors. Imports only @card-journey/shared.
   application/       Use cases. Import domain, rule-engine, query-parser, shared. Never Fastify or I/O.
-  infrastructure/    Implementations of domain ports (YAML catalogue, clock; later Postgres, WhatsApp Graph API client, OTP sender).
+  infrastructure/    Implementations of domain ports (YAML catalogue, clock; later Postgres, WhatsApp Graph API client).
   interfaces/
     http/            Fastify server, routes, error handler. Translate HTTP <-> use case input/output.
     whatsapp/        Webhook routes, conversation state machine, reply formatter.
