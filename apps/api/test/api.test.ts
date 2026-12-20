@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { buildServer } from "../src/server";
+import { formatRecommendation } from "../src/whatsapp/format";
+
+process.env.NODE_ENV = "test";
+const wallet = ["amazon_pay_icici", "sbi_cashback", "axis_ace", "hdfc_millennia"].map((card_id) => ({ card_id }));
+
+describe("api", () => {
+  const app = buildServer();
+
+  it("lists the catalogue for a bank", async () => {
+    const res = await app.inject({ method: "GET", url: "/cards/catalogue?bank=ICICI" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().cards[0].card_id).toBe("amazon_pay_icici");
+  });
+
+  it("recommends from free text", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/recommend",
+      payload: { text: "70K on Amazon", wallet, profile: { amazon_prime: true } },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().best.card_id).toBe("amazon_pay_icici");
+  });
+
+  it("asks for missing fields", async () => {
+    const res = await app.inject({ method: "POST", url: "/recommend", payload: { text: "amazon", wallet } });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().missing).toEqual(["amount"]);
+  });
+
+  it("formats a WhatsApp reply with Indian digit grouping", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/recommend",
+      payload: { text: "1.2L on Amazon", wallet, profile: { amazon_prime: true } },
+    });
+    const text = formatRecommendation(res.json());
+    expect(text).toContain("*Amazon Pay ICICI Bank Credit Card*");
+    expect(text).toContain("₹6,000");
+    expect(text.split("\n").length).toBeLessThanOrEqual(12);
+  });
+});

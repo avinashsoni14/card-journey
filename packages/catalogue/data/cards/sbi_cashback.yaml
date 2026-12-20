@@ -1,0 +1,23 @@
+card_id: sbi_cashback
+name: Cashback SBI Card
+issuer: SBI Card
+network: [VISA]
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 999
+base_rate: 0.01
+highlight: 5% on online spends
+rules:
+  - id: online_5pct
+    match: { channel: online }
+    rate: 0.05
+    cap: 5000
+    cap_period: statement_cycle
+exclusions:
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+min_txn_amount: 0
+last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
+source_url: https://www.sbicard.com/

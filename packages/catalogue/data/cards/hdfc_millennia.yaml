@@ -1,0 +1,23 @@
+card_id: hdfc_millennia
+name: HDFC Bank Millennia Credit Card
+issuer: HDFC Bank
+network: [VISA, MASTERCARD]
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 1000
+base_rate: 0.01
+highlight: 5% on Amazon (capped)
+rules:
+  - id: partner_5pct
+    match: { merchant: amazon }
+    rate: 0.05
+    cap: 1000
+    cap_period: statement_cycle
+exclusions:
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+min_txn_amount: 0
+last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
+source_url: https://www.hdfcbank.com/

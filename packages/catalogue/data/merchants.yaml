@@ -1,0 +1,36 @@
+# Canonical merchant id -> category, channel and aliases used by the query parser.
+- id: amazon
+  name: Amazon
+  category: online_shopping
+  channel: online
+  aliases: [amazon, amzn, amazon.in]
+- id: flipkart
+  name: Flipkart
+  category: online_shopping
+  channel: online
+  aliases: [flipkart, fk]
+- id: swiggy
+  name: Swiggy
+  category: food_delivery
+  channel: online
+  aliases: [swiggy, instamart]
+- id: zomato
+  name: Zomato
+  category: food_delivery
+  channel: online
+  aliases: [zomato, blinkit]
+- id: makemytrip
+  name: MakeMyTrip
+  category: travel
+  channel: online
+  aliases: [makemytrip, mmt]
+- id: irctc
+  name: IRCTC
+  category: travel_rail
+  channel: online
+  aliases: [irctc]
+- id: hpcl
+  name: HPCL
+  category: fuel
+  channel: offline
+  aliases: [hpcl, hp petrol, petrol, fuel]

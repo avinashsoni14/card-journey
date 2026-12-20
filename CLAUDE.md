@@ -279,15 +279,15 @@ The "details" command renders this trace in plain text.
 - Start with a curated catalogue of the 30 to 50 most common Indian cards; admin can add cards via YAML/JSON files or an admin sheet.
 - Offers have expiry dates; a daily job deactivates expired ones.
 
-## 8. Architecture (suggested)
+## 8. Architecture
 
 ```
  WhatsApp user                                   Web user (browser / phone)
       │                                                   │
- WhatsApp Business Cloud API ──webhook──┐       Web frontend (Next.js / React)
+ WhatsApp Business Cloud API ──webhook──┐       Web frontend (React + Vite)   
                                         ▼                 │ HTTPS (JSON)
                                ┌────────────────────────────────────────┐
-                               │ Core API (Node/TS or Python FastAPI)   │
+                               │ Core API (Node.js + Fastify, TS)       │
                                │  ├── WhatsApp adapter                  │
                                │  │    (state machine, list/buttons,    │
                                │  │     WhatsApp text formatter)        │
@@ -310,6 +310,41 @@ The "details" command renders this trace in plain text.
 - WhatsApp Cloud API: 24-hour customer-service window; replies within the window are free-form text. Use interactive list/buttons for card selection.
 - Keep the rule engine a pure library with no I/O so it can be tested with fixtures.
 - Store as little personal data as possible; support "delete my data" on both journeys.
+
+## 8a. Repository layout (monorepo)
+
+Frontend and backend live together in this one repo as a **pnpm workspace**, all in **TypeScript** (Node.js 22+).
+
+```
+apps/
+  web/            React + Vite web app (Journey B). Dev server proxies /api/* to the API.
+  api/            Node.js + Fastify core API: REST endpoints and the WhatsApp webhook (Journey A).
+    src/routes/     /cards/banks, /cards/catalogue, /recommend
+    src/whatsapp/   webhook (verify + receive) and the WhatsApp reply formatter
+packages/
+  shared/         Types shared by everything: Query, Card, Offer, CardResult, Recommendation
+  rule-engine/    Pure recommend() / evaluateCard(); no I/O (section 6)
+  catalogue/      Card, merchant and offer data as YAML in data/, plus loaders
+  query-parser/   Free text -> Query (section 5); rule-based now, LLM later behind the same interface
+```
+
+- Packages are consumed as TypeScript source (`main: src/index.ts`); there is no build step for packages. Vite builds the web app; the API runs with `tsx`.
+- Dependency direction: `web` → `shared` only (it talks to the API over HTTP). `api` → all packages. `rule-engine` → `shared` only. Never import `catalogue` (file I/O) into `rule-engine`'s `src`.
+- Add a card: drop a YAML file in `packages/catalogue/data/cards/` following section 6.2, with a real `source_url` and `last_verified`. The sample cards there use **placeholder rates** from the appendix until verified.
+- Tests: Vitest, run from the root; test files sit in each package's `test/` folder.
+
+Commands (from the repo root):
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install all workspaces |
+| `pnpm dev` | Run API (port 3001) and web (port 5173) together |
+| `pnpm dev:api` / `pnpm dev:web` | Run one side only |
+| `pnpm test` | All tests (Vitest) |
+| `pnpm typecheck` | `tsc` in every workspace |
+| `pnpm build` | Production build of the web app |
+
+API settings go in `apps/api/.env` (see `.env.example`); never commit real tokens.
 
 ## 9. WhatsApp reply format rules
 
@@ -337,12 +372,13 @@ The "details" command renders this trace in plain text.
 - Golden test: "70K on Amazon" with the sample 4-card wallet must rank Amazon Pay ICICI first for a Prime user.
 - Parser tests for amount formats and merchant aliases.
 - Parity test: the same query and wallet must give the same ranking on web and WhatsApp.
+- Where they live: `packages/rule-engine/test` (golden + rules), `packages/query-parser/test`, `packages/catalogue/test` (data checks), `apps/api/test` (endpoints + WhatsApp formatter).
 
 ## 12. Open decisions
 
 - Personal use only, or open to other users? (affects privacy, scale, WhatsApp verification)
 - Which journey to build first (suggestion: rule engine + web app first, since it is easier to test, then the WhatsApp adapter).
-- Web stack and hosting.
+- Hosting. (Stack decided: pnpm monorepo, Node.js + Fastify API, React + Vite web, TypeScript; see section 8a.)
 - LLM provider for query parsing.
 - Who maintains the card catalogue and how often.
 - Which cards Avinash holds (seed the first wallet and tests).
