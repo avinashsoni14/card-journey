@@ -1,23 +1,42 @@
 card_id: sbi_cashback
 name: Cashback SBI Card
 issuer: SBI Card
-network: [VISA]
+network: [VISA]          # unverified: not stated on the T&C pages read
 type: credit
 reward_currency: cashback
 point_value_inr: 1.0
-annual_fee: 999
+annual_fee: 999          # unverified: not stated on the T&C pages read
 base_rate: 0.01
 highlight: 5% on online spends
+# Source: cardholder T&C (clause 11.1) and the revision effective 1 April 2026, read 2026-12-20.
+# Caps per statement cycle: online ₹2,000, offline ₹2,000, total ₹4,000.
+# Not modelled: Merchant EMI / Flexipay earn nothing; transactions under ₹100 earn nothing
+# (min_txn_amount below covers that).
 rules:
   - id: online_5pct
     match: { channel: online }
     rate: 0.05
-    cap: 5000
+    cap: 2000
+    cap_period: statement_cycle
+  - id: offline_1pct
+    match: { channel: offline }
+    rate: 0.01
+    cap: 2000
     cap_period: statement_cycle
 exclusions:
   - category: fuel
-  - category: rent
   - category: wallet_load
-min_txn_amount: 0
-last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
-source_url: https://www.sbicard.com/
+  - category: rent
+  - category: jewellery
+  - category: education
+  - category: utilities
+  - category: insurance
+  - category: gift_cards
+  - category: travel_rail
+  - category: cash_advance
+  - category: gaming
+  - category: tolls
+  - category: government
+min_txn_amount: 100
+last_verified: 2026-12-20
+source_url: https://sbicard.com/CashbackCardTnC

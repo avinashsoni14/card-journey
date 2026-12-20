@@ -1,23 +1,53 @@
 card_id: hdfc_millennia
 name: HDFC Bank Millennia Credit Card
 issuer: HDFC Bank
-network: [VISA, MASTERCARD]
+network: [VISA, MASTERCARD]   # unverified: networks not named on the pages read
 type: credit
 reward_currency: cashback
-point_value_inr: 1.0
+point_value_inr: 1.0     # 1 CashPoint = ₹1 against the statement (₹0.30 for travel/catalogue)
 annual_fee: 1000
 base_rate: 0.01
-highlight: 5% on Amazon (capped)
+highlight: 5% on Amazon, Flipkart, Swiggy and Zomato (capped)
+# Source: Millennia product page on hdfc.bank.in and the card T&C, read 2026-12-20.
+# 5% on Amazon, BookMyShow, Cult.fit, Flipkart, Myntra, Sony LIV, Swiggy, Tata CLiQ, Uber, Zomato,
+# capped at 1,000 CashPoints per statement cycle across all of them, so every partner rule
+# uses the same rule id. Only partners in merchants.yaml are listed.
+# Not modelled: the 1% on other spends is also capped at 1,000 per cycle, but base_rate has no cap.
+# CashBack redemption is capped at 3,000 points per calendar month.
+# Wallet loads, Easy EMI and education stopped earning on 1 September 2024.
 rules:
-  - id: partner_5pct
+  - id: partners_5pct
     match: { merchant: amazon }
+    rate: 0.05
+    cap: 1000
+    cap_period: statement_cycle
+  - id: partners_5pct
+    match: { merchant: flipkart }
+    rate: 0.05
+    cap: 1000
+    cap_period: statement_cycle
+  - id: partners_5pct
+    match: { merchant: myntra }
+    rate: 0.05
+    cap: 1000
+    cap_period: statement_cycle
+  - id: partners_5pct
+    match: { merchant: swiggy }
+    rate: 0.05
+    cap: 1000
+    cap_period: statement_cycle
+  - id: partners_5pct
+    match: { merchant: zomato }
     rate: 0.05
     cap: 1000
     cap_period: statement_cycle
 exclusions:
   - category: fuel
   - category: rent
+  - category: government
+  - category: cash_advance
   - category: wallet_load
+  - category: education
 min_txn_amount: 0
-last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
-source_url: https://www.hdfcbank.com/
+last_verified: 2026-12-20
+source_url: https://hdfc.bank.in/credit-cards/millennia-credit-card
