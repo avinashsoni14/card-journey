@@ -279,15 +279,15 @@ The "details" command renders this trace in plain text.
 - Start with a curated catalogue of the 30 to 50 most common Indian cards; admin can add cards via YAML/JSON files or an admin sheet.
 - Offers have expiry dates; a daily job deactivates expired ones.
 
-## 8. Architecture (suggested)
+## 8. Architecture
 
 ```
  WhatsApp user                                   Web user (browser / phone)
       │                                                   │
- WhatsApp Business Cloud API ──webhook──┐       Web frontend (Next.js / React)
+ WhatsApp Business Cloud API ──webhook──┐       Web frontend (React + MUI)    
                                         ▼                 │ HTTPS (JSON)
                                ┌────────────────────────────────────────┐
-                               │ Core API (Node/TS or Python FastAPI)   │
+                               │ Core API (Node.js + Fastify, TS)       │
                                │  ├── WhatsApp adapter                  │
                                │  │    (state machine, list/buttons,    │
                                │  │     WhatsApp text formatter)        │
@@ -310,6 +310,71 @@ The "details" command renders this trace in plain text.
 - WhatsApp Cloud API: 24-hour customer-service window; replies within the window are free-form text. Use interactive list/buttons for card selection.
 - Keep the rule engine a pure library with no I/O so it can be tested with fixtures.
 - Store as little personal data as possible; support "delete my data" on both journeys.
+
+## 8a. Repository layout (monorepo)
+
+Frontend and backend live together in this one repo as a **pnpm workspace**, all in **TypeScript** (Node.js 22+).
+
+```
+apps/
+  web/            React + Vite + Material UI web app (Journey B). Feature folders; see apps/web/CLAUDE.md.
+  api/            Node.js + Fastify core API and WhatsApp webhook (Journey A). Clean architecture; see apps/api/CLAUDE.md.
+packages/
+  shared/         Types shared by everything: Query, Card, Offer, CardResult, Recommendation
+  rule-engine/    Pure recommend() / evaluateCard(); no I/O (section 6)
+  catalogue/      Card, merchant and offer data as YAML in data/, plus loaders
+  query-parser/   Free text -> Query (section 5); rule-based now, LLM later behind the same interface
+```
+
+- Packages are consumed as TypeScript source (`main: src/index.ts`); there is no build step for packages. Vite builds the web app; the API runs with `tsx`.
+- Dependency direction: `web` → `shared` only (it talks to the API over HTTP). `api` → all packages. `rule-engine` → `shared` only. Never import `catalogue` (file I/O) into `rule-engine`'s `src`.
+- Add a card: drop a YAML file in `packages/catalogue/data/cards/` following section 6.2, with a real `source_url` and `last_verified`. The sample cards there use **placeholder rates** from the appendix until verified.
+- Tests: Vitest, run from the root; test files sit in each package's `test/` folder.
+
+Commands (from the repo root):
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install all workspaces |
+| `pnpm dev` | Run API (port 3001) and web (port 5173) together |
+| `pnpm dev:api` / `pnpm dev:web` | Run one side only |
+| `pnpm test` | All tests (Vitest) |
+| `pnpm typecheck` | `tsc` in every workspace |
+| `pnpm build` | Production build of the web app |
+
+API settings go in `apps/api/.env` (see `.env.example`); never commit real tokens.
+
+## 8b. Coding standards (read before writing code)
+
+These rules apply to every change, by people or AI assistants.
+
+1. **Do not invent new patterns.** Before writing code, find the closest existing example in the repo and copy its structure, naming and style. If nothing fits, follow the standard for that layer below. A genuinely new pattern needs Avinash's agreement first and must then be added to this file.
+2. **One fixed pattern per kind of thing.** Use cases, repositories, routes, React features, hooks and design-system components each have exactly one shape, described in `apps/api/CLAUDE.md` and `apps/web/CLAUDE.md`. Follow it every time.
+3. **Backend: clean architecture.** Dependencies point inwards: `interfaces` → `application` → `domain`. Infrastructure implements domain ports. Business rules never import Fastify, file system, database or HTTP code.
+4. **Frontend: feature-wise folders.** Code for a feature (wallet, recommend, auth, history, ...) lives in `apps/web/src/features/<feature>/`. Features talk to each other only through their `index.ts`.
+5. **Frontend: always use the design system, Material UI.** All UI is built from MUI components themed by `apps/web/src/design-system/theme.ts`, plus app composites in `design-system/`. No other UI library, no CSS files, no raw colours or pixel sizes in features.
+6. **Standards over cleverness:** TypeScript `strict`, no `any`, small functions with one job, descriptive names, no dead code, no commented-out code. Pure functions where possible.
+7. **Naming:** files `kebab-case.ts` in the backend and packages; React components `PascalCase.tsx`; hooks `useThing.ts`; types and classes `PascalCase`; functions and variables `camelCase`; data keys from the spec (`card_id`, `net_value_inr`) stay `snake_case`.
+8. **Every change ships with tests** at the right level (rule engine and use cases unit-tested; routes via `app.inject`). `pnpm test` and `pnpm typecheck` must pass before a PR.
+9. Keep this file and the app-level CLAUDE.md files up to date in the same PR when a convention changes.
+
+### Commit messages
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>(<optional scope>): <subject in imperative, lower case, no full stop>
+
+<optional body: what and why>
+
+<optional footer: BREAKING CHANGE: ..., Refs: #12>
+```
+
+- Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`, `style`, `revert`.
+- Scopes match the workspace folders: `web`, `api`, `whatsapp`, `rule-engine`, `catalogue`, `query-parser`, `shared`, or `repo` for root config.
+- Examples: `feat(rule-engine): add split optimiser`, `fix(query-parser): parse "1.5 lakh"`, `docs: describe repo layout`.
+- Subject at most 72 characters. Breaking changes use `!` after the type (`feat(api)!: ...`) or a `BREAKING CHANGE:` footer.
+- PR titles follow the same format, because PRs are squash-merged and the PR title becomes the commit on `main`.
 
 ## 9. WhatsApp reply format rules
 
@@ -337,12 +402,13 @@ The "details" command renders this trace in plain text.
 - Golden test: "70K on Amazon" with the sample 4-card wallet must rank Amazon Pay ICICI first for a Prime user.
 - Parser tests for amount formats and merchant aliases.
 - Parity test: the same query and wallet must give the same ranking on web and WhatsApp.
+- Where they live: `packages/rule-engine/test` (golden + rules), `packages/query-parser/test`, `packages/catalogue/test` (data checks), `apps/api/test` (endpoints + WhatsApp formatter).
 
 ## 12. Open decisions
 
 - Personal use only, or open to other users? (affects privacy, scale, WhatsApp verification)
 - Which journey to build first (suggestion: rule engine + web app first, since it is easier to test, then the WhatsApp adapter).
-- Web stack and hosting.
+- Hosting. (Stack decided: pnpm monorepo, Node.js + Fastify API, React + Vite + Material UI web, TypeScript; see section 8a.)
 - LLM provider for query parsing.
 - Who maintains the card catalogue and how often.
 - Which cards Avinash holds (seed the first wallet and tests).

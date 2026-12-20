@@ -1,0 +1,21 @@
+{
+  "name": "@card-journey/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@card-journey/catalogue": "workspace:*",
+    "@card-journey/query-parser": "workspace:*",
+    "@card-journey/rule-engine": "workspace:*",
+    "@card-journey/shared": "workspace:*",
+    "fastify": "^5.2.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

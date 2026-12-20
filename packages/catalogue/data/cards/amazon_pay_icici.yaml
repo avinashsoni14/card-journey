@@ -1,0 +1,27 @@
+card_id: amazon_pay_icici
+name: Amazon Pay ICICI Bank Credit Card
+issuer: ICICI
+network: [VISA]
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 0
+base_rate: 0.01
+highlight: 5% on Amazon for Prime members
+rules:
+  - id: amazon_prime
+    match: { merchant: amazon, profile: { amazon_prime: true } }
+    rate: 0.05
+  - id: amazon_non_prime
+    match: { merchant: amazon, profile: { amazon_prime: false } }
+    rate: 0.03
+  - id: amazon_pay_partners
+    match: { category: amazon_pay_partner }
+    rate: 0.02
+exclusions:
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+min_txn_amount: 0
+last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
+source_url: https://www.icicibank.com/
