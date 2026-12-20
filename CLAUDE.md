@@ -284,7 +284,7 @@ The "details" command renders this trace in plain text.
 ```
  WhatsApp user                                   Web user (browser / phone)
       │                                                   │
- WhatsApp Business Cloud API ──webhook──┐       Web frontend (React + Vite)   
+ WhatsApp Business Cloud API ──webhook──┐       Web frontend (React + MUI)    
                                         ▼                 │ HTTPS (JSON)
                                ┌────────────────────────────────────────┐
                                │ Core API (Node.js + Fastify, TS)       │
@@ -317,7 +317,7 @@ Frontend and backend live together in this one repo as a **pnpm workspace**, all
 
 ```
 apps/
-  web/            React + Vite web app (Journey B). Feature folders + design system; see apps/web/CLAUDE.md.
+  web/            React + Vite + Material UI web app (Journey B). Feature folders; see apps/web/CLAUDE.md.
   api/            Node.js + Fastify core API and WhatsApp webhook (Journey A). Clean architecture; see apps/api/CLAUDE.md.
 packages/
   shared/         Types shared by everything: Query, Card, Offer, CardResult, Recommendation
@@ -352,7 +352,7 @@ These rules apply to every change, by people or AI assistants.
 2. **One fixed pattern per kind of thing.** Use cases, repositories, routes, React features, hooks and design-system components each have exactly one shape, described in `apps/api/CLAUDE.md` and `apps/web/CLAUDE.md`. Follow it every time.
 3. **Backend: clean architecture.** Dependencies point inwards: `interfaces` → `application` → `domain`. Infrastructure implements domain ports. Business rules never import Fastify, file system, database or HTTP code.
 4. **Frontend: feature-wise folders.** Code for a feature (wallet, recommend, auth, history, ...) lives in `apps/web/src/features/<feature>/`. Features talk to each other only through their `index.ts`.
-5. **Frontend: always use the design system.** All UI is built from `apps/web/src/design-system` components and tokens. No raw colours, sizes or one-off CSS in features. If a component is missing, add it to the design system first, then use it.
+5. **Frontend: always use the design system, Material UI.** All UI is built from MUI components themed by `apps/web/src/design-system/theme.ts`, plus app composites in `design-system/`. No other UI library, no CSS files, no raw colours or pixel sizes in features.
 6. **Standards over cleverness:** TypeScript `strict`, no `any`, small functions with one job, descriptive names, no dead code, no commented-out code. Pure functions where possible.
 7. **Naming:** files `kebab-case.ts` in the backend and packages; React components `PascalCase.tsx`; hooks `useThing.ts`; types and classes `PascalCase`; functions and variables `camelCase`; data keys from the spec (`card_id`, `net_value_inr`) stay `snake_case`.
 8. **Every change ships with tests** at the right level (rule engine and use cases unit-tested; routes via `app.inject`). `pnpm test` and `pnpm typecheck` must pass before a PR.
@@ -408,7 +408,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 
 - Personal use only, or open to other users? (affects privacy, scale, WhatsApp verification)
 - Which journey to build first (suggestion: rule engine + web app first, since it is easier to test, then the WhatsApp adapter).
-- Hosting. (Stack decided: pnpm monorepo, Node.js + Fastify API, React + Vite web, TypeScript; see section 8a.)
+- Hosting. (Stack decided: pnpm monorepo, Node.js + Fastify API, React + Vite + Material UI web, TypeScript; see section 8a.)
 - LLM provider for query parsing.
 - Who maintains the card catalogue and how often.
 - Which cards Avinash holds (seed the first wallet and tests).

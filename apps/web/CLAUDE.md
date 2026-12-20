@@ -1,16 +1,16 @@
 # apps/web: frontend conventions
 
-React 19 + Vite + TypeScript, organised **feature-wise**, with **one design system used everywhere**. Read the root `CLAUDE.md` (sections 4, 8a, 8b) first. Do not invent new patterns: copy the closest existing feature.
+React 19 + Vite + TypeScript, organised **feature-wise**, with **Material UI (MUI) as the one design system used everywhere**. Read the root `CLAUDE.md` (sections 4, 8a, 8b) first. Do not invent new patterns: copy the closest existing feature.
 
 ## Folder structure
 
 ```
 src/
   app/               App shell and top-level composition (later: router, providers).
-  design-system/     Tokens + reusable components. The only place with CSS.
-    tokens.css         Colours, spacing, font sizes, radii (CSS variables, --ds-*)
-    components.css     Component styles; uses tokens only
-    components/        Button, Tile, TileGrid, TextField, Checkbox, Table, Banner, Page, Inline, List, Heading, Text
+  design-system/     Material UI setup and app-level composites
+    theme.ts           The MUI theme: palette, typography, spacing, shape, component defaults
+    DesignSystemProvider.tsx  ThemeProvider + CssBaseline; wraps the app once
+    components/        App composites built from MUI (SelectableTile, DataTable)
     index.ts           Public exports
   features/
     <feature>/         e.g. wallet, recommend; later auth, history
@@ -26,15 +26,17 @@ src/
 ## Rules
 
 - **Feature isolation:** a feature never imports another feature's internals, only its `index.ts` (e.g. `import type { WalletState } from "../../wallet"`). If two features need the same code, move it to `shared/` (no UI) or `design-system/` (UI).
-- **Design system every time:** features use design-system components only. No `className`, inline `style`, raw colours, pixel sizes or new CSS files in `features/`. Need something new? Add a component (and its tokens-only CSS) to `design-system/`, export it from `index.ts`, then use it.
-- **Design system component pattern:** one component per file in `design-system/components/`, a typed `Props` interface, CSS classes prefixed `ds-` (BEM-style modifiers `ds-tile--selected`), combined with `cx()`.
+- **Material UI every time:** build UI from `@mui/material` components (Stack, Box, Typography, Button, TextField, Checkbox, List, Alert, Card, Table, ...) and the composites in `design-system/`. No plain HTML elements for UI, no CSS files, no `className`, no inline `style`, no other UI library.
+- **Styling only through the theme:** use the `sx` prop with theme values (`color: "text.secondary"`, `bgcolor: "primary.main"`, `p: 2`, `gap: 1`), and component props (`variant`, `color`, `size`). No raw hex colours, no pixel spacing. To change the look, edit `design-system/theme.ts`.
+- **Imports:** one component per import path (`import Button from "@mui/material/Button"`), which keeps the dev server fast.
+- **Composite pattern:** when the same MUI arrangement is needed in two places, make it a component in `design-system/components/` (one per file, typed `Props` interface, built only from MUI) and export it from `design-system/index.ts`.
 - **Data flow:** components stay presentational; API calls live in the feature's `api.ts`; state and side effects live in hooks (`useWallet`, `useRecommendation`). Components receive data and callbacks as props.
 - **Money and numbers:** always format with `shared/format.ts` (Indian digit grouping). Never compute rewards in the browser; the API's rule engine is the single source of truth.
-- **Accessibility:** inputs have labels (or `aria-label`), toggles use `aria-pressed`, status messages use `role="status"`.
-- **Mobile first:** design for a phone width first (CLAUDE.md section 4.5).
+- **Accessibility:** use MUI's `label` props (TextField `label`, FormControlLabel), toggles use `aria-pressed`, result messages use `role="status"`.
+- **Mobile first:** design for a phone width first (CLAUDE.md section 4.5); use responsive `sx` / Stack props (`direction={{ xs: "column", sm: "row" }}`).
 
 ## Adding a feature (checklist)
 
 1. Create `features/<feature>/` with `api.ts`, a `use<Feature>.ts` hook, `components/`, and `index.ts`.
-2. Build components from the design system only; add missing components to the design system first.
+2. Build components from MUI and `design-system/` composites only; style through the theme.
 3. Export the feature's public pieces from `index.ts` and compose it in `app/`.
