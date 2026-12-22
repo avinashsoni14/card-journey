@@ -34,7 +34,7 @@ describe("AnswerChatUseCase", () => {
     });
     expect(ask("benefits of amazon pay icici")).toMatchObject({
       card: {
-        benefits: [{ label: "Amazon (with Amazon prime)" }, { label: "Amazon (without Amazon prime)" }],
+        benefits: [{ label: "Amazon (with Amazon Prime)" }, { label: "Amazon (without Amazon Prime)" }],
         exclusions: ["wallet load"],
       },
     });

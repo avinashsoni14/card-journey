@@ -36,9 +36,9 @@ export class DescribeCardUseCase {
     if (match.merchant) {
       return this.catalogue.getMerchants().find((m) => m.id === match.merchant)?.name ?? readable(match.merchant);
     }
-    if (match.category) return capitalise(readable(match.category));
-    if (match.channel) return `${capitalise(match.channel)} spends`;
-    return "All spends";
+    if (match.category) return readable(match.category);
+    if (match.channel) return `${match.channel} spends`;
+    return "all spends";
   }
 }
 
@@ -52,11 +52,11 @@ function groupRules(rules: RewardRule[]): RewardRule[][] {
   return [...groups.values()];
 }
 
-/** { amazon_prime: true } -> " (with Amazon prime)". */
+/** { amazon_prime: true } -> " (with Amazon Prime)". */
 function describeProfile({ match }: RewardRule): string {
   const conditions = Object.entries(match.profile ?? {}).map(([flag, want]) => {
-    if (want === true) return `with ${capitalise(readable(flag))}`;
-    if (want === false) return `without ${capitalise(readable(flag))}`;
+    if (want === true) return `with ${titleCase(readable(flag))}`;
+    if (want === false) return `without ${titleCase(readable(flag))}`;
     return `${readable(flag)}: ${want}`;
   });
   return conditions.length > 0 ? ` (${conditions.join(", ")})` : "";
@@ -64,3 +64,4 @@ function describeProfile({ match }: RewardRule): string {
 
 const readable = (key: string) => key.replaceAll("_", " ");
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const titleCase = (text: string) => text.split(" ").map(capitalise).join(" ");
