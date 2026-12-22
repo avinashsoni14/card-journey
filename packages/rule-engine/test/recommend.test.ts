@@ -73,6 +73,14 @@ describe("rules", () => {
     expect(r.net_value_inr).toBe(200);
   });
 
+  it("caps Airtel Axis value back on Zomato at ₹200 a month", () => {
+    const airtel = catalogue.find((c) => c.card_id === "axis_airtel")!;
+    const zomato: Query = { ...amazon70k, merchant: "zomato", category: "food_delivery", amount: 3000 };
+    const r = evaluateCard(airtel, { card_id: airtel.card_id }, zomato, {});
+    expect(r.rule_applied).toBe("zomato_10pct");
+    expect(r.net_value_inr).toBe(200);
+  });
+
   it("caps Myntra at ₹4,000 per quarter on Flipkart Axis", () => {
     const flipkartAxis = catalogue.find((c) => c.card_id === "flipkart_axis")!;
     const myntra: Query = { ...amazon70k, merchant: "myntra" };

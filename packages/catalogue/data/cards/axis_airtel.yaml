@@ -1,17 +1,48 @@
 card_id: axis_airtel
 name: "Airtel Axis Bank Credit Card"
 issuer: Axis Bank
-# Listed so users can find and save it. Reward rules are not verified yet, so the
-# engine leaves this card out of comparisons. Only the name and fee are from the source.
-rewards_verified: false
-network: []
+rewards_verified: true
+network: []              # unverified: Axis Bank's T&C does not name the network
 type: credit
 reward_currency: cashback
-point_value_inr: 1.0
-annual_fee: 500
-base_rate: 0
-rules: []
-exclusions: []
+point_value_inr: 1.0     # cashback is credited to the card; Zomato and Blinkit value back goes to the partner wallet
+annual_fee: 500          # from Axis Bank's credit card MITC
+base_rate: 0.01
+highlight: 25% on Airtel bills, 10% on Zomato and Blinkit (capped)
+# Source: Airtel Axis Bank cashback T&C and the revised CVP T&C, both effective 12 April 2026,
+# read 2026-12-22.
+# 1% base cashback on other spends, no cap.
+# Zomato, Blinkit and District Movies (online): 10% value back to the partner wallet instead of
+# Axis cashback, at most ₹200 per partner per month, so each partner has its own rule id.
+# Not modelled: 25% on Airtel mobile, broadband and DTH bills and 10% on other utility bills paid
+# in the Airtel Thanks app. Their caps are 2x and 1x the base cashback earned in the same
+# statement cycle, which the engine cannot express, and Airtel is not in merchants.yaml.
+# The Zomato and Blinkit value back needs an order of at least ₹499.
+# Utility and telecom spends outside the Airtel Thanks app, EMI and converted-to-EMI purchases
+# earn nothing.
+rules:
+  - id: zomato_10pct
+    match: { merchant: zomato }
+    rate: 0.10
+    cap: 200
+    cap_period: month
+  - id: blinkit_10pct
+    match: { merchant: blinkit }
+    rate: 0.10
+    cap: 200
+    cap_period: month
+exclusions:
+  - category: cash_advance
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+  - category: jewellery
+  - category: insurance
+  - category: education
+  - category: government
+  - category: utilities
+  - category: gift_cards
+  - category: tolls
 min_txn_amount: 0
 last_verified: 2026-12-22
-source_url: https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf
+source_url: https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/terms-and-conditions-for-cashback-for-airtel-axis-bank-credit-card.pdf
