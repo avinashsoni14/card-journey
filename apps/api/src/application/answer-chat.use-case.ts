@@ -1,7 +1,7 @@
 import { parseQuery } from "@card-journey/query-parser";
-import type { Card, ChatReply, Profile, WalletCard } from "@card-journey/shared";
+import type { Card, ChatReply, Profile, Query, WalletCard } from "@card-journey/shared";
 import { ValidationError } from "../domain/errors.js";
-import type { CatalogueRepository, Clock } from "../domain/ports.js";
+import type { CatalogueRepository, ChatIntent, ChatInterpreter, Clock } from "../domain/ports.js";
 import type { DescribeCardUseCase } from "./describe-card.use-case.js";
 import type { RecommendCardUseCase } from "./recommend-card.use-case.js";
 import { toWords, type SearchCardsUseCase } from "./search-cards.use-case.js";
@@ -10,11 +10,15 @@ export interface AnswerChatInput {
   text: string;
   /** The earlier message this one completes, when the last reply was a follow-up question. */
   pending_text?: string;
+  /** The user's earlier messages, oldest first, so "and on Flipkart?" can be understood. */
+  previous_texts?: string[];
   wallet: WalletCard[];
   profile?: Profile;
 }
 
 const MAX_CHOICES = 6;
+const MAX_TEXT_LENGTH = 1_000;
+const MAX_PREVIOUS_TEXTS = 4;
 
 const BENEFIT_WORDS = new Set(
   "benefit benefits feature features reward rewards perk perks fee fees charges detail details about".split(" "),
@@ -36,13 +40,52 @@ export class AnswerChatUseCase {
     private readonly searchCards: SearchCardsUseCase,
     private readonly describeCard: DescribeCardUseCase,
     private readonly recommendCard: RecommendCardUseCase,
+    private readonly interpreter: ChatInterpreter | null,
   ) {}
 
-  execute(input: AnswerChatInput): ChatReply {
+  async execute(input: AnswerChatInput): Promise<ChatReply> {
     const text = typeof input.text === "string" ? input.text.trim() : "";
     if (!text) throw new ValidationError("send text");
     if (!Array.isArray(input.wallet)) throw new ValidationError("wallet must be a list");
+    if (text.length > MAX_TEXT_LENGTH) throw new ValidationError("message is too long");
 
+    const intent = await this.interpreter?.interpret({
+      text,
+      previous_texts: recentTexts(input.previous_texts),
+      owned_card_ids: input.wallet.map((w) => w.card_id),
+    });
+    return intent ? this.answerIntent(input, intent) : this.answerByRules(input, text);
+  }
+
+  private answerIntent(input: AnswerChatInput, intent: ChatIntent): ChatReply {
+    if (intent.kind === "card_info") {
+      const cards = this.catalogue.getCards().filter((c) => intent.card_ids.includes(c.card_id));
+      return cards.length > 0 ? this.benefitsOf(cards) : { kind: "card_not_found" };
+    }
+    if (intent.kind === "other") return { kind: "help" };
+
+    const merchant = this.catalogue.getMerchants().find((m) => m.id === intent.merchant_id);
+    const category = intent.category ?? merchant?.category ?? null;
+    const { amount } = intent;
+    const hasAmount = amount != null && Number.isFinite(amount) && amount > 0;
+    if (!hasAmount || !category) {
+      return this.followUp([...(hasAmount ? [] : ["amount" as const]), ...(category ? [] : ["merchant" as const])]);
+    }
+    const query: Query = {
+      amount,
+      currency: "INR",
+      merchant: merchant?.id ?? null,
+      category,
+      channel: intent.channel ?? merchant?.channel ?? null,
+      sub_context: null,
+      emi_requested: intent.emi_requested,
+      date: this.clock.today(),
+    };
+    return this.recommend(input, query, merchant?.name ?? intent.place ?? category.replaceAll("_", " "));
+  }
+
+  /** Used when no language model is set up, or when it fails. */
+  private answerByRules(input: AnswerChatInput, text: string): ChatReply {
     const named = this.findFullName(text);
     if (named) return this.benefitsOf([named]);
 
@@ -71,16 +114,18 @@ export class AnswerChatUseCase {
     }
     if (nothingFound) return null;
     if (!parsed.ok && input.pending_text) parsed = parse(`${input.pending_text} ${text}`);
-    if (!parsed.ok) {
-      return { kind: "follow_up", missing: parsed.missing, known_merchants: merchants.map((m) => m.name) };
-    }
+    if (!parsed.ok) return this.followUp(parsed.missing);
+    const { query } = parsed;
+    return this.recommend(input, query, merchants.find((m) => m.id === query.merchant)?.name ?? "");
+  }
 
-    if (input.wallet.length === 0) return { kind: "empty_wallet" };
-    const { wallet, profile } = input;
-    return {
-      kind: "recommendation",
-      recommendation: this.recommendCard.execute({ query: parsed.query, wallet, profile }),
-    };
+  private followUp(missing: ("amount" | "merchant")[]): ChatReply {
+    return { kind: "follow_up", missing, known_merchants: this.catalogue.getMerchants().map((m) => m.name) };
+  }
+
+  private recommend({ wallet, profile }: AnswerChatInput, query: Query, place: string): ChatReply {
+    if (wallet.length === 0) return { kind: "empty_wallet" };
+    return { kind: "recommendation", place, recommendation: this.recommendCard.execute({ query, wallet, profile }) };
   }
 
   /** The longest card name written out in full, so "Regalia Gold" is not read as "Regalia". */
@@ -98,4 +143,10 @@ export class AnswerChatUseCase {
       total: cards.length,
     };
   }
+}
+
+function recentTexts(texts: unknown): string[] {
+  if (!Array.isArray(texts)) return [];
+  const valid = texts.filter((t): t is string => typeof t === "string" && t.length <= MAX_TEXT_LENGTH);
+  return valid.slice(-MAX_PREVIOUS_TEXTS);
 }
