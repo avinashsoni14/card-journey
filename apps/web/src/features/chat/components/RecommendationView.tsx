@@ -1,5 +1,6 @@
 import type { CardResult, Recommendation } from "@card-journey/shared";
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { DataTable, type Column } from "../../../design-system";
@@ -13,9 +14,17 @@ const columns: Column<CardResult>[] = [
   { header: "Rate", render: (r) => (isVerified(r) ? formatPercent(r.effective_rate) : "–") },
 ];
 
-export function RecommendationView({ recommendation: { best, ranked } }: { recommendation: Recommendation }) {
+export interface RecommendationViewProps {
+  place: string;
+  recommendation: Recommendation;
+}
+
+export function RecommendationView({ place, recommendation: { query, best, ranked } }: RecommendationViewProps) {
   return (
     <Stack spacing={1.5}>
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
+        {formatInr(query.amount)} · {place}
+      </Typography>
       {best ? (
         <Box>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
@@ -35,6 +44,16 @@ export function RecommendationView({ recommendation: { best, ranked } }: { recom
             : "I cannot name a best card, because the rewards of some of your cards are not verified yet."}
         </Typography>
       )}
+      {query.merchant == null && (
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          I have no rules for this exact shop, so I used each card's general rates.
+        </Typography>
+      )}
+      {query.emi_requested && (
+        <Typography variant="body2" sx={{ color: "warning.main" }}>
+          Many cards give no rewards on EMI, and these amounts do not allow for that. Check the bank's page first.
+        </Typography>
+      )}
       <DataTable columns={columns} rows={ranked} rowKey={(r) => r.card_id} />
     </Stack>
   );
@@ -49,6 +68,11 @@ function CardCell({ result }: { result: CardResult }) {
           {warning}
         </Typography>
       ))}
+      {isVerified(result) && (
+        <Link href={result.source_url} target="_blank" rel="noopener" variant="caption">
+          Bank's page, checked {result.last_verified}
+        </Link>
+      )}
     </>
   );
 }

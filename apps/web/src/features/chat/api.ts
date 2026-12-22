@@ -4,6 +4,7 @@ import { apiFetch } from "../../shared/http";
 export interface ChatRequest {
   text: string;
   pending_text?: string;
+  previous_texts: string[];
   wallet: WalletCard[];
   profile: Profile;
 }

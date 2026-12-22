@@ -94,6 +94,9 @@ export interface CardResult {
   net_value_inr: number;
   effective_rate: number;
   warnings: string[];
+  /** The bank page the card's rules were read from, and when. */
+  source_url: string;
+  last_verified: string;
 }
 
 export interface Recommendation {
@@ -128,7 +131,7 @@ export interface CardBenefits {
 
 /** Answer to one chat message. The front end decides how to show each kind. */
 export type ChatReply =
-  | { kind: "recommendation"; recommendation: Recommendation }
+  | { kind: "recommendation"; place: string; recommendation: Recommendation }
   | { kind: "card_benefits"; card: CardBenefits }
   | { kind: "card_choices"; cards: { card_id: string; name: string }[]; total: number }
   | { kind: "card_not_found" }

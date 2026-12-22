@@ -96,6 +96,8 @@ export function evaluateCard(
     net_value_inr: 0,
     effective_rate: 0,
     warnings,
+    source_url: card.source_url,
+    last_verified: card.last_verified,
   };
 
   if (daysBetween(card.last_verified, query.date) > STALE_DAYS) {

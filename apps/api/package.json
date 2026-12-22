@@ -4,17 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "start": "tsx --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@card-journey/catalogue": "workspace:*",
     "@card-journey/query-parser": "workspace:*",
     "@card-journey/rule-engine": "workspace:*",
     "@card-journey/shared": "workspace:*",
     "fastify": "^5.2.0",
-    "fuse.js": "^7.5.0"
+    "fuse.js": "^7.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "tsx": "^4.19.0"
