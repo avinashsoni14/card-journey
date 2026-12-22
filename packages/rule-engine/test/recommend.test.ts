@@ -20,7 +20,7 @@ const amazon70k: Query = {
 describe("golden: 70K on Amazon, Prime member", () => {
   const rec = recommend({ query: amazon70k, wallet, profile: { amazon_prime: true }, catalogue });
 
-  it("ranks Amazon Pay ICICI first (uncapped tie-break over SBI Cashback)", () => {
+  it("ranks Amazon Pay ICICI first (uncapped 5% beats SBI Cashback's ₹2,000 online cap)", () => {
     expect(rec.best?.card_id).toBe("amazon_pay_icici");
     expect(rec.ranked.map((r) => r.card_id)).toEqual([
       "amazon_pay_icici",
@@ -30,9 +30,9 @@ describe("golden: 70K on Amazon, Prime member", () => {
     ]);
   });
 
-  it("computes the worked-example values", () => {
+  it("computes the verified-rate values", () => {
     const net = Object.fromEntries(rec.ranked.map((r) => [r.card_id, r.net_value_inr]));
-    expect(net).toEqual({ amazon_pay_icici: 3500, sbi_cashback: 3500, axis_ace: 1050, hdfc_millennia: 1000 });
+    expect(net).toEqual({ amazon_pay_icici: 3500, sbi_cashback: 2000, axis_ace: 1050, hdfc_millennia: 1000 });
   });
 
   it("flags caps that may apply", () => {
@@ -52,9 +52,26 @@ describe("rules", () => {
   });
 
   it("applies stored cap usage", () => {
-    const r = evaluateCard(sbi, { card_id: sbi.card_id, reward_used: { online_5pct: 4000 } }, amazon70k, {});
+    const r = evaluateCard(sbi, { card_id: sbi.card_id, reward_used: { online_5pct: 1500 } }, amazon70k, {});
     expect(r.cap_applied).toBe(true);
-    expect(r.net_value_inr).toBe(1000);
+    expect(r.net_value_inr).toBe(500);
+  });
+
+  it("shares one cap across partner merchants that use the same rule id", () => {
+    const millennia = catalogue.find((c) => c.card_id === "hdfc_millennia")!;
+    const swiggy: Query = { ...amazon70k, merchant: "swiggy", category: "food_delivery", amount: 2000 };
+    const r = evaluateCard(millennia, { card_id: millennia.card_id, reward_used: { partners_5pct: 950 } }, swiggy, {});
+    expect(r.rule_applied).toBe("partners_5pct");
+    expect(r.net_value_inr).toBe(50);
+  });
+
+  it("caps Myntra at ₹4,000 per quarter on Flipkart Axis", () => {
+    const flipkartAxis = catalogue.find((c) => c.card_id === "flipkart_axis")!;
+    const myntra: Query = { ...amazon70k, merchant: "myntra" };
+    const r = evaluateCard(flipkartAxis, { card_id: flipkartAxis.card_id }, myntra, {});
+    expect(r.rule_applied).toBe("myntra_7_5pct");
+    expect(r.gross_reward).toBe(5250);
+    expect(r.net_value_inr).toBe(4000);
   });
 
   it("excludes fuel", () => {
@@ -62,6 +79,12 @@ describe("rules", () => {
     const r = evaluateCard(icici, { card_id: icici.card_id }, fuel, {});
     expect(r.eligible).toBe(false);
     expect(r.net_value_inr).toBe(0);
+  });
+
+  it("gives no Amazon Pay ICICI rewards on education", () => {
+    const fees: Query = { ...amazon70k, merchant: null, category: "education", amount: 50_000 };
+    const r = evaluateCard(icici, { card_id: icici.card_id }, fees, { amazon_prime: true });
+    expect(r.eligible).toBe(false);
   });
 
   it("adds a matching offer, respecting max discount", () => {

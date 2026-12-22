@@ -1,0 +1,47 @@
+card_id: flipkart_axis
+name: Flipkart Axis Bank Credit Card
+issuer: Axis Bank
+network: [VISA, MASTERCARD]   # unverified: Axis Bank's official pages do not name the network
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 500          # Axis MITC: renewal waived on annual spends of ₹3.5 lakh
+base_rate: 0.01
+highlight: 7.5% on Myntra, 5% on Flipkart and Cleartrip
+# Source: Flipkart Axis Bank cashback T&C on axis.bank.in, read 2026-12-20.
+# Each of Myntra, Flipkart and Cleartrip has its own ₹4,000 cap per statement quarter.
+# Flipkart Health is not included in the Flipkart 5%.
+# Not modelled: 4% "Preferred Merchants" (uncapped), because neither the T&C nor the product page names them.
+# EMI transactions and gift card purchases on Flipkart and Myntra earn nothing.
+rules:
+  - id: myntra_7_5pct
+    match: { merchant: myntra }
+    rate: 0.075
+    cap: 4000
+    cap_period: quarter
+  - id: flipkart_5pct
+    match: { merchant: flipkart }
+    rate: 0.05
+    cap: 4000
+    cap_period: quarter
+  - id: cleartrip_5pct
+    match: { merchant: cleartrip }
+    rate: 0.05
+    cap: 4000
+    cap_period: quarter
+exclusions:
+  - category: utilities
+  - category: telecom
+  - category: fuel
+  - category: jewellery
+  - category: insurance
+  - category: cash_advance
+  - category: rent
+  - category: wallet_load
+  - category: education
+  - category: government
+  - category: gift_cards
+  - category: gold
+min_txn_amount: 0
+last_verified: 2026-12-20
+source_url: https://www.axis.bank.in/docs/default-source/default-document-library/cashback-tncs---final.pdf

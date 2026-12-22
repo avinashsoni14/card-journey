@@ -23,6 +23,6 @@ describe("RecommendCardUseCase", () => {
   it("uses the clock for the query date", () => {
     const rec = useCase.execute({ text: "800 on swiggy", wallet: [{ card_id: "axis_ace" }] });
     expect(rec.query.date).toBe("2026-12-20");
-    expect(rec.best?.net_value_inr).toBe(12);
+    expect(rec.best?.net_value_inr).toBe(32);
   });
 });

@@ -1,18 +1,40 @@
 card_id: axis_ace
 name: Axis Bank ACE Credit Card
 issuer: Axis Bank
-network: [VISA]
+network: [VISA]          # Axis Bank press release: launched with Google Pay and Visa
 type: credit
 reward_currency: cashback
 point_value_inr: 1.0
-annual_fee: 499
+annual_fee: 499          # Axis MITC: renewal waived on annual spends of ₹2 lakh
 base_rate: 0.015
-highlight: 1.5% on everything
-rules: []
+highlight: 4% on Swiggy and Zomato, 1.5% on everything else
+# Source: ACE cashback T&C on axis.bank.in (rates from 20 April 2024), read 2026-12-20.
+# The 5% and 4% categories share one ₹500 cap per statement cycle, so both rules
+# below use the same rule id and draw on the same reward_used bucket.
+# Not modelled yet: 5% on bill payments, DTH and mobile recharges via Google Pay
+# (needs a utilities merchant with a Google Pay sub_context); Ola at 4% (no Ola merchant yet).
+# EMI transactions earn nothing.
+rules:
+  - id: partners_4pct
+    match: { merchant: swiggy }
+    rate: 0.04
+    cap: 500
+    cap_period: statement_cycle
+  - id: partners_4pct
+    match: { merchant: zomato }
+    rate: 0.04
+    cap: 500
+    cap_period: statement_cycle
 exclusions:
   - category: fuel
+  - category: jewellery
+  - category: insurance
+  - category: cash_advance
   - category: rent
   - category: wallet_load
+  - category: education
+  - category: government
+  - category: utilities
 min_txn_amount: 0
-last_verified: 2026-12-01   # PLACEHOLDER: verify against issuer T&C
-source_url: https://www.axisbank.com/
+last_verified: 2026-12-20
+source_url: https://www.axis.bank.in/docs/default-source/default-document-library/credit-card/axis-bank-ace-credit-card-tncs.pdf

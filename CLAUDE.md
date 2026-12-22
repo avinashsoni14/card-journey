@@ -330,7 +330,7 @@ packages/
 
 - Packages are consumed as TypeScript source (`main: src/index.ts`); there is no build step for packages. Vite builds the web app; the API runs with `tsx`.
 - Dependency direction: `web` → `shared` only (it talks to the API over HTTP). `api` → all packages. `rule-engine` → `shared` only. Never import `catalogue` (file I/O) into `rule-engine`'s `src`.
-- Add a card: drop a YAML file in `packages/catalogue/data/cards/` following section 6.2, with a real `source_url` and `last_verified`. The sample cards there use **placeholder rates** from the appendix until verified.
+- Add a card: drop a YAML file in `packages/catalogue/data/cards/` following section 6.2, with a real `source_url` and `last_verified`. Mark unverified fields and unmodelled terms as described in `packages/catalogue/data/README.md`; rules that share a cap share a rule id.
 - Tests: Vitest, run from the root; test files sit in each package's `test/` folder.
 
 Commands (from the repo root):
@@ -417,7 +417,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 
 ## Appendix: worked example
 
-Query: ₹70,000 on Amazon, Prime member, cards: Amazon Pay ICICI, SBI Cashback, Axis Ace, HDFC Millennia. Rates below are **illustrative placeholders to show the method; verify each against the issuer's current T&C before loading into the engine.**
+Query: ₹70,000 on Amazon, Prime member, cards: Amazon Pay ICICI, SBI Cashback, Axis Ace, HDFC Millennia. Rates below are **illustrative placeholders to show the method**; the catalogue now holds verified rates (for example SBI Cashback's online cap is ₹2,000 per cycle from April 2026), so the golden test values differ from this table.
 
 | Card | Rule | Gross | Cap | Net |
 |---|---|---|---|---|
