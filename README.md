@@ -10,3 +10,5 @@ pnpm install
 pnpm dev               # API on :3001, web on :5173
 pnpm test
 ```
+
+To have Claude read the chat questions, copy `apps/api/.env.example` to `apps/api/.env` and set `ANTHROPIC_API_KEY`. Without it the chat understands simple questions like "70k on Amazon" with built-in rules.

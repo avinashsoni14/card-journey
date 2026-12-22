@@ -135,7 +135,7 @@ The web sends each message to `POST /chat` with the wallet and profile. The API 
 |---|---|
 | "70k on Amazon" | `recommendation` |
 | "What are the benefits of HDFC Millennia?" | `card_benefits`, or `card_choices` when several cards match, or `card_not_found` |
-| "best card for Amazon" | `follow_up`; the next message completes it through `pending_text` |
+| "best card for Amazon" | `follow_up`; the next message completes it through `pending_text` or `previous_texts` |
 | A spend question with no saved cards | `empty_wallet` |
 | Anything else | `help` |
 
@@ -157,7 +157,9 @@ Tappable **sample questions** sit above the message box. The benefits sample use
 
 ## 5. Query understanding (shared)
 
-Extract from free text (LLM or rules, output must be strict JSON):
+The web chat reads each message with **Claude** (`apps/api/src/infrastructure/llm/claude-chat.interpreter.ts`, behind the `ChatInterpreter` port). It returns a `ChatIntent` in strict JSON: spend question, card question or other, with the amount, shop, category, channel and card ids. It handles typos, Hinglish and follow-ups ("and on Flipkart?"). Without `ANTHROPIC_API_KEY`, or when the call fails, the chat uses the rule-based parser in `packages/query-parser`.
+
+Either way a spend question becomes this query:
 
 ```json
 {
@@ -175,7 +177,11 @@ Extract from free text (LLM or rules, output must be strict JSON):
 - Parse "70K", "70k", "70,000", "₹70000", "70 thousand", "1.2L" into a number.
 - Map merchant to a canonical merchant id and a category using a merchant table (amazon → online_shopping, swiggy → food_delivery, irctc → travel_rail, HPCL → fuel).
 - If amount or merchant is missing, ask one short follow-up question.
-- The LLM only parses. **It never decides the reward value.** All math is deterministic in the rule engine.
+- The LLM only parses. **It never decides the reward value.** All math is deterministic in the rule engine. The LLM is never sent rates, caps or fees, and `ChatIntent` has no field for them.
+- Shops and categories the LLM may return are limited to those in the catalogue; card ids it returns are checked against the catalogue.
+- A shop that is not in the merchant table keeps `merchant: null` with a category, and the answer says general rates were used.
+- Card numbers are removed from a message before it is sent to the LLM.
+- Every reward shown links to the bank page it was read from, with the date it was checked.
 
 ## 6. Rule engine (shared)
 
@@ -325,7 +331,7 @@ packages/
   shared/         Types shared by everything: Query, Card, Offer, CardResult, Recommendation
   rule-engine/    Pure recommend() / evaluateCard(); no I/O (section 6)
   catalogue/      Card, merchant and offer data as YAML in data/, plus loaders
-  query-parser/   Free text -> Query (section 5); rule-based now, LLM later behind the same interface
+  query-parser/   Free text -> Query (section 5), rule-based; the chat's fallback when the LLM is off or fails
 ```
 
 - Packages are consumed as TypeScript source (`main: src/index.ts`); there is no build step for packages. Vite builds the web app; the API runs with `tsx`.
@@ -411,7 +417,6 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Personal use only, or open to other users? (affects privacy, scale, WhatsApp verification)
 - Which journey to build first (suggestion: rule engine + web app first, since it is easier to test, then the WhatsApp adapter).
 - Hosting. (Stack decided: pnpm monorepo, Node.js + Fastify API, React + Vite + Material UI web, TypeScript; see section 8a.)
-- LLM provider for query parsing.
 - Who maintains the card catalogue and how often.
 - Which cards Avinash holds (seed the first wallet and tests).
 
