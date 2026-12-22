@@ -213,6 +213,7 @@ exclusions:                 # no rewards at all
 min_txn_amount: 0
 last_verified: 2026-12-01
 source_url: https://...     # issuer's official T&C page
+rewards_verified: true      # false = listed so users can find it, left out of comparisons
 ```
 
 ### 6.3 Offers data model (time-bound, stackable on top of card rewards)

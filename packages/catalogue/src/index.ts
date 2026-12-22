@@ -36,7 +36,7 @@ function normaliseDates<T>(obj: T): T {
 
 export function loadCards(dataDir = DATA_DIR): Card[] {
   return readYamlDir<Partial<Card>>(join(dataDir, "cards")).map(
-    (c) => ({ exclusions: [], rules: [], min_txn_amount: 0, ...c }) as Card,
+    (c) => ({ exclusions: [], rules: [], min_txn_amount: 0, rewards_verified: true, ...c }) as Card,
   );
 }
 

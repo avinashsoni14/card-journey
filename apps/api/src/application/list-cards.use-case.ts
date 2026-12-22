@@ -9,6 +9,7 @@ export interface CatalogueCardDto {
   annual_fee: number;
   highlight: string | null;
   last_verified: string;
+  rewards_verified: boolean;
 }
 
 export class ListCardsUseCase {
@@ -25,6 +26,7 @@ export class ListCardsUseCase {
       annual_fee: c.annual_fee,
       highlight: c.highlight ?? null,
       last_verified: c.last_verified,
+      rewards_verified: c.rewards_verified,
     }));
   }
 }

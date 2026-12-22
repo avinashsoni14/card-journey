@@ -12,7 +12,8 @@ describe("api", () => {
   it("lists the catalogue for a bank", async () => {
     const res = await app.inject({ method: "GET", url: "/cards/catalogue?bank=ICICI" });
     expect(res.statusCode).toBe(200);
-    expect(res.json().cards[0].card_id).toBe("amazon_pay_icici");
+    const amazonPay = res.json().cards.find((c: { card_id: string }) => c.card_id === "amazon_pay_icici");
+    expect(amazonPay.rewards_verified).toBe(true);
   });
 
   it("recommends from free text", async () => {
