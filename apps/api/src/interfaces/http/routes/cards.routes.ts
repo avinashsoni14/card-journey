@@ -7,7 +7,7 @@ export const cardsRoutes =
   async (app) => {
     app.get("/banks", async () => ({ banks: listBanks.execute() }));
 
-    app.get<{ Querystring: { bank?: string } }>("/catalogue", async (req) => ({
-      cards: listCards.execute(req.query.bank),
+    app.get<{ Querystring: { bank?: string; search?: string } }>("/catalogue", async (req) => ({
+      cards: listCards.execute(req.query.bank, req.query.search),
     }));
   };

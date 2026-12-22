@@ -13,7 +13,8 @@
     "@card-journey/query-parser": "workspace:*",
     "@card-journey/rule-engine": "workspace:*",
     "@card-journey/shared": "workspace:*",
-    "fastify": "^5.2.0"
+    "fastify": "^5.2.0",
+    "fuse.js": "^7.5.0"
   },
   "devDependencies": {
     "tsx": "^4.19.0"

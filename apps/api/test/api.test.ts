@@ -15,6 +15,23 @@ describe("api", () => {
     expect(res.json().cards[0].card_id).toBe("amazon_pay_icici");
   });
 
+  it("searches the catalogue with a typo", async () => {
+    const res = await app.inject({ method: "GET", url: "/cards/catalogue?search=milenia" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().cards[0].card_id).toBe("hdfc_millennia");
+  });
+
+  it("answers a chat message", async () => {
+    const res = await app.inject({ method: "POST", url: "/chat", payload: { text: "benefits of axis ace", wallet } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ kind: "card_benefits", card: { card_id: "axis_ace" } });
+  });
+
+  it("rejects an empty chat message", async () => {
+    const res = await app.inject({ method: "POST", url: "/chat", payload: { text: "", wallet } });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("recommends from free text", async () => {
     const res = await app.inject({
       method: "POST",
