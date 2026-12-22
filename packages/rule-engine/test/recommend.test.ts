@@ -65,6 +65,14 @@ describe("rules", () => {
     expect(r.net_value_inr).toBe(50);
   });
 
+  it("gives Swiggy BLCK 10% on Swiggy, with a cap separate from its 5% online cap", () => {
+    const blck = catalogue.find((c) => c.card_id === "hdfc_swiggy_blck")!;
+    const swiggy: Query = { ...amazon70k, merchant: "swiggy", category: "food_delivery", amount: 2000 };
+    const r = evaluateCard(blck, { card_id: blck.card_id, reward_used: { online_5pct: 1500 } }, swiggy, {});
+    expect(r.rule_applied).toBe("swiggy_10pct");
+    expect(r.net_value_inr).toBe(200);
+  });
+
   it("caps Myntra at ₹4,000 per quarter on Flipkart Axis", () => {
     const flipkartAxis = catalogue.find((c) => c.card_id === "flipkart_axis")!;
     const myntra: Query = { ...amazon70k, merchant: "myntra" };

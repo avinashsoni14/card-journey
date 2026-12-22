@@ -1,17 +1,57 @@
 card_id: hdfc_swiggy_ornge
 name: "Swiggy Ornge HDFC Bank Credit Card"
 issuer: HDFC Bank
-# Listed so users can find and save it. Reward rules are not verified yet, so the
-# engine leaves this card out of comparisons. Only the name and fee are from the source.
-rewards_verified: false
-network: []
+rewards_verified: true
+network: []              # unverified: HDFC Bank's T&C does not name the network
 type: credit
 reward_currency: cashback
-point_value_inr: 1.0
-annual_fee: 500
-base_rate: 0
-rules: []
-exclusions: []
-min_txn_amount: 0
+point_value_inr: 1.0     # cashback is posted to the card statement in ₹
+annual_fee: 500          # from the Swiggy Ornge fees and charges page
+base_rate: 0.01
+highlight: 5% on Swiggy and top online stores (capped)
+# Source: Swiggy Ornge and BLCK combined T&C (published 4 March 2026), read 2026-12-22.
+# Swiggy app (Food, Instamart, Dineout) at the partner's merchant IDs: 5%, capped at ₹1,500 per billing cycle.
+# 5% on listed online merchants and MCCs: apparel, pharmacies, pet stores, personal care, Ola, Uber,
+# Reliance Retail, Vijay Sales, Croma, Paytm Travel, EaseMyTrip, Ixigo, Yatra, Ibibo, and online at
+# Amazon, Flipkart, Nykaa, Cleartrip, Ajio, Netflix, Hotstar, BookMyShow, Meesho. Only merchants in
+# merchants.yaml are modelled.
+# unverified: the T&C gives one ₹1,500 cap on the Swiggy row and none on the online row, so both are
+# modelled as one shared cap (the cautious reading).
+# Not modelled: the 1% on other spends is capped at ₹1,000 per cycle, but base_rate has no cap.
+# Accelerated cashback needs a transaction of at least ₹249 (₹100 for 1%). EMI, Smartpay, SmartBuy,
+# Swiggy Money wallet, Swiggy liquor and foreign-currency fees earn nothing. Extra instant discounts
+# at Cleartrip and Nykaa are merchant offers, not card rewards.
+rules:
+  - id: swiggy_online_5pct
+    match: { merchant: swiggy }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+  - id: swiggy_online_5pct
+    match: { merchant: amazon }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+  - id: swiggy_online_5pct
+    match: { merchant: flipkart }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+  - id: swiggy_online_5pct
+    match: { merchant: cleartrip }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+exclusions:
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+  - category: gift_cards
+  - category: jewellery
+  - category: government
+  - category: gaming
+  - category: education
+  - category: cash_advance
+min_txn_amount: 100
 last_verified: 2026-12-22
-source_url: https://www.hdfc.bank.in/credit-cards/swiggy-ornge-hdfc-bank-credit-card/fees-and-charges
+source_url: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdfs/Combined_TnCs_Ornge_and_BLCK.pdf
