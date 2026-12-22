@@ -3,4 +3,4 @@
 export { DesignSystemProvider } from "./DesignSystemProvider";
 export { theme } from "./theme";
 export { DataTable, type Column, type DataTableProps } from "./components/DataTable";
-export { SelectableTile, type SelectableTileProps } from "./components/SelectableTile";
+export { PanelDialog, type PanelDialogProps } from "./components/PanelDialog";
