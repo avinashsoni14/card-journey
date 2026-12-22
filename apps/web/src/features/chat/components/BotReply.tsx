@@ -31,6 +31,11 @@ export function BotReply({ message, onAsk, onAddCard }: BotReplyProps) {
           {reply.cards.map((card) => (
             <Chip key={card.card_id} label={card.name} onClick={() => onAsk(benefitsQuestion(card.name))} />
           ))}
+          {reply.total > reply.cards.length && (
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              {reply.total - reply.cards.length} more match. Type more of the card's name to narrow it down.
+            </Typography>
+          )}
         </Stack>
       );
     case "card_not_found":

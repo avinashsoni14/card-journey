@@ -64,7 +64,8 @@ export class AnswerChatUseCase {
     let parsed = parse(text);
     const nothingFound = !parsed.ok && parsed.missing.length === 2;
     const onlyMerchant = merchants.some((m) => m.aliases.includes(cardText));
-    if (!parsed.ok && parsed.missing.includes("amount") && !onlyMerchant) {
+    // Checked even when an amount was found, because card names can hold numbers ("Kotak 811").
+    if (!parsed.ok && !onlyMerchant && /\p{L}/u.test(cardText)) {
       const cards = this.searchCards.findByName(cardText);
       if (cards.length > 0) return this.benefitsOf(cards);
     }
@@ -94,6 +95,7 @@ export class AnswerChatUseCase {
     return {
       kind: "card_choices",
       cards: cards.slice(0, MAX_CHOICES).map(({ card_id, name }) => ({ card_id, name })),
+      total: cards.length,
     };
   }
 }

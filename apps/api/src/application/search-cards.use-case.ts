@@ -5,6 +5,7 @@ import type { CatalogueRepository, Merchant } from "../domain/ports.js";
 interface SearchEntry {
   card: Card;
   name: string;
+  /** The bank, with the short name people use for it. */
   issuer: string;
   keywords: string[];
 }
@@ -15,8 +16,12 @@ const NAME_KEYS = [
 ];
 const ALL_KEYS = [...NAME_KEYS, { name: "keywords", weight: 1 }];
 
+/** Short names that typo matching cannot reach from the full bank name. */
+const BANK_SHORT_NAMES: Record<string, string> = { "American Express": "amex" };
+
 /** Share of a word that may be mistyped: "milenia" finds "Millennia", three-letter words must be exact. */
 const TYPO_THRESHOLD = 0.3;
+const MIN_FUZZY_WORD = 4;
 
 /** Fuzzy card search: every word must match somewhere, in any order, typos allowed. Best match first. */
 export class SearchCardsUseCase {
@@ -32,10 +37,12 @@ export class SearchCardsUseCase {
     const words = toWords(text);
     if (words.length === 0) return [];
     const exact = this.catalogue.getCards().filter((card) => {
-      const cardWords = toWords(`${card.issuer} ${card.name}`);
+      const cardWords = toWords(`${issuerText(card)} ${card.name}`);
       return words.every((word) => cardWords.includes(word));
     });
-    return exact.length > 0 ? exact : this.search(text, NAME_KEYS);
+    if (exact.length > 0) return exact;
+    // Very short words ("hi") sit inside many names, so they never count as a near match.
+    return words.every((word) => word.length >= MIN_FUZZY_WORD) ? this.search(text, NAME_KEYS) : [];
   }
 
   private search(text: string, keys: typeof ALL_KEYS): Card[] {
@@ -55,13 +62,15 @@ export function toWords(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
+const issuerText = ({ issuer }: Card) => `${issuer} ${BANK_SHORT_NAMES[issuer] ?? ""}`.trim();
+
 function toEntry(card: Card, merchants: Merchant[]): SearchEntry {
   const rewarded = merchants.filter((m) => card.rules.some((r) => r.match.merchant === m.id));
   const categories = card.rules.flatMap((r) => (r.match.category ? [r.match.category.replaceAll("_", " ")] : []));
   return {
     card,
     name: card.name,
-    issuer: card.issuer,
+    issuer: issuerText(card),
     keywords: [
       toWords(card.name).join(""),
       toWords(card.issuer).join(""),

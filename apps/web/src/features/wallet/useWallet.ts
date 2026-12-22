@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { fetchCards } from "./api";
 import { clearWallet, emptyWallet, loadWallet, saveWallet } from "./storage";
 import type { CatalogueCard } from "./types";
+import { refreshCards } from "./refreshCards";
 
 export type WalletPanel = "add" | "view";
 
@@ -15,6 +17,14 @@ export function useWallet() {
     if (cards.length === 0 && !amazonPrime) clearWallet();
     else saveWallet({ cards, profile: { amazon_prime: amazonPrime } });
   }, [cards, amazonPrime]);
+
+  // Saved cards are copies, so bring in new fees and rewards when the user looks at them.
+  useEffect(() => {
+    if (panel !== "view") return;
+    fetchCards("", null)
+      .then((catalogue) => setCards((current) => refreshCards(current, catalogue)))
+      .catch(() => undefined); // The saved copies still work offline.
+  }, [panel]);
 
   const forgetWallet = useCallback(() => {
     setCards(emptyWallet.cards);

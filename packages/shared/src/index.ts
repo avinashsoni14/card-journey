@@ -49,6 +49,8 @@ export interface Card {
   last_verified: string;
   source_url: string;
   highlight?: string;
+  /** False for cards listed so users can find them, before their reward rules are verified. */
+  rewards_verified: boolean;
 }
 
 /** Time-bound offer (CLAUDE.md section 6.3). */
@@ -118,6 +120,8 @@ export interface CardBenefits {
   benefits: CardBenefit[];
   base_rate: number;
   exclusions: string[];
+  /** False when the reward rules are not verified yet, so benefits and base_rate say nothing. */
+  rewards_verified: boolean;
   last_verified: string;
   source_url: string;
 }
@@ -126,7 +130,7 @@ export interface CardBenefits {
 export type ChatReply =
   | { kind: "recommendation"; recommendation: Recommendation }
   | { kind: "card_benefits"; card: CardBenefits }
-  | { kind: "card_choices"; cards: { card_id: string; name: string }[] }
+  | { kind: "card_choices"; cards: { card_id: string; name: string }[]; total: number }
   | { kind: "card_not_found" }
   | { kind: "follow_up"; missing: ("amount" | "merchant")[]; known_merchants: string[] }
   | { kind: "empty_wallet" }

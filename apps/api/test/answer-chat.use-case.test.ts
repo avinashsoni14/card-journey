@@ -22,6 +22,7 @@ describe("AnswerChatUseCase", () => {
     ["tell me about amazon pay icici", "amazon_pay_icici"],
     ["amazon pay", "amazon_pay_icici"],
     ["axis ace", "axis_ace"],
+    ["kotak 811", "kotak_811"],
   ])("answers a card question: %s", (text, card_id) => {
     expect(ask(text)).toMatchObject({ kind: "card_benefits", card: { card_id } });
   });
@@ -44,10 +45,15 @@ describe("AnswerChatUseCase", () => {
     expect(ask("benefits of regalia gold")).toMatchObject({ card: { base_rate: 0.01 } });
   });
 
+  it("says when a card's rewards are not verified yet", () => {
+    expect(ask("benefits of kotak 811")).toMatchObject({ card: { rewards_verified: false, benefits: [] } });
+  });
+
   it("offers choices when several cards match", () => {
     expect(ask("benefits of hdfc cards")).toMatchObject({
       kind: "card_choices",
       cards: [{ card_id: "hdfc_millennia" }, { card_id: "hdfc_regalia" }, { card_id: "hdfc_regalia_gold" }],
+      total: 3,
     });
   });
 
@@ -69,6 +75,7 @@ describe("AnswerChatUseCase", () => {
 
   it("falls back to help or says the card is unknown", () => {
     expect(ask("hello there")).toEqual({ kind: "help" });
+    expect(ask("hi")).toEqual({ kind: "help" });
     expect(ask("benefits of qwertyuiop card")).toEqual({ kind: "card_not_found" });
   });
 

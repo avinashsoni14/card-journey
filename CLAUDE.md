@@ -122,6 +122,7 @@ Cards are **selected from the catalogue**, so every saved card maps to a card th
 - **Add card** opens a panel with a search box, bank filter chips and the matching cards as checkboxes. With an empty search it lists every card.
 - The search runs in the API (`/cards/catalogue?search=`). Every word must match, in any order, with typos allowed, against card name, bank, network, type, highlight and the shops the card rewards.
 - **View my cards** lists the saved cards, each with a **Remove** button, plus the Amazon Prime switch and "Forget my cards".
+- Cards with `rewards_verified: false` can be found and saved, and are marked "Rewards not verified yet" in the panels and in chat answers.
 - "My card isn't listed" request form: not built yet.
 
 No card numbers, CVV or expiry, ever.
@@ -213,6 +214,7 @@ exclusions:                 # no rewards at all
 min_txn_amount: 0
 last_verified: 2026-12-01
 source_url: https://...     # issuer's official T&C page
+rewards_verified: true      # false = listed so users can find it, left out of comparisons
 ```
 
 ### 6.3 Offers data model (time-bound, stackable on top of card rewards)

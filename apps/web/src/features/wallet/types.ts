@@ -4,6 +4,8 @@ export interface CatalogueCard {
   issuer: string;
   annual_fee: number;
   highlight: string | null;
+  /** Missing in wallets saved before this flag existed. */
+  rewards_verified?: boolean;
 }
 
 /** What the browser keeps between visits: selected cards and profile flags. Never card numbers. */

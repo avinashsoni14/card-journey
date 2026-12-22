@@ -16,6 +16,7 @@ export class DescribeCardUseCase {
         .sort((a, b) => b.rate - a.rate),
       base_rate: card.base_rate * card.point_value_inr,
       exclusions: card.exclusions.map((e) => readable(e.category)),
+      rewards_verified: card.rewards_verified,
       last_verified: card.last_verified,
       source_url: card.source_url,
     };

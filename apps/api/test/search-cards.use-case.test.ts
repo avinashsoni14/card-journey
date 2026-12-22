@@ -19,6 +19,7 @@ describe("SearchCardsUseCase", () => {
     ["sbicard", "sbi_cashback"],
     ["amazonpay", "amazon_pay_icici"],
     ["mmt", "icici_mmt"],
+    ["amex", "amex_platinum_travel"],
     ["swigy", "axis_ace"],
     ["mastercard", "hdfc_regalia_gold"],
     ["lifetime free", "amazon_pay_icici"],

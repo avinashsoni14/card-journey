@@ -17,6 +17,7 @@ function card(card_id: string, name: string, issuer: string, extra: Partial<Card
     min_txn_amount: 0,
     last_verified: "2026-12-01",
     source_url: "https://example.com/",
+    rewards_verified: true,
     ...extra,
   };
 }
@@ -54,6 +55,8 @@ const cards: Card[] = [
     point_value_inr: 0.5,
     base_rate: 0.02,
   }),
+  card("kotak_811", "Kotak 811 Credit Card", "Kotak Mahindra Bank", { base_rate: 0, rewards_verified: false }),
+  card("amex_platinum_travel", "Platinum Travel Credit Card", "American Express"),
   card("sbi_cashback", "Cashback SBI Card", "SBI Card", { highlight: "5% on online spends" }),
 ];
 

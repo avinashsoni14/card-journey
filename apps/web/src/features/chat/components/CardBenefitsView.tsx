@@ -14,6 +14,22 @@ export function CardBenefitsView({ card }: { card: CardBenefits }) {
       <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {card.issuer} · {formatFee(card.annual_fee)}
       </Typography>
+      {card.rewards_verified ? <RewardList card={card} /> : (
+        <Typography>I know this card, but its rewards are not verified yet, so I cannot list them or compare it.</Typography>
+      )}
+      <Typography variant="caption" sx={{ color: "text.secondary" }}>
+        {card.rewards_verified ? "Rules" : "Name and fee"} last verified on {card.last_verified}.{" "}
+        <Link href={card.source_url} target="_blank" rel="noopener">
+          Bank's page
+        </Link>
+      </Typography>
+    </Stack>
+  );
+}
+
+function RewardList({ card }: { card: CardBenefits }) {
+  return (
+    <>
       <List dense disablePadding>
         {card.benefits.map((benefit) => (
           <ListItem key={`${benefit.label}-${benefit.rate}`} disableGutters>
@@ -29,13 +45,7 @@ export function CardBenefitsView({ card }: { card: CardBenefits }) {
       {card.exclusions.length > 0 && (
         <Typography variant="body2">No rewards on {card.exclusions.join(", ")}.</Typography>
       )}
-      <Typography variant="caption" sx={{ color: "text.secondary" }}>
-        Rules last verified on {card.last_verified}.{" "}
-        <Link href={card.source_url} target="_blank" rel="noopener">
-          Bank's page
-        </Link>
-      </Typography>
-    </Stack>
+    </>
   );
 }
 
