@@ -49,6 +49,8 @@ export interface Card {
   last_verified: string;
   source_url: string;
   highlight?: string;
+  /** False for cards listed so users can find them, before their reward rules are verified. */
+  rewards_verified: boolean;
 }
 
 /** Time-bound offer (CLAUDE.md section 6.3). */

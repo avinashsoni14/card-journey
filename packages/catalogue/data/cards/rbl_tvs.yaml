@@ -1,0 +1,17 @@
+card_id: rbl_tvs
+name: "RBL Bank TVS Credit Card"
+issuer: RBL Bank
+# Listed so users can find and save it. Reward rules are not verified yet, so the
+# engine leaves this card out of comparisons. Only the name and fee are from the source.
+rewards_verified: false
+network: []
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 500
+base_rate: 0
+rules: []
+exclusions: []
+min_txn_amount: 0
+last_verified: 2026-12-22
+source_url: https://webassets.rbl.bank.in/document/Credit%20Cards/RBL-MITC-final.pdf

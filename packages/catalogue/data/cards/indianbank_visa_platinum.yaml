@@ -1,0 +1,17 @@
+card_id: indianbank_visa_platinum
+name: "Indian Bank Visa Platinum Credit Card"
+issuer: Indian Bank
+# Listed so users can find and save it. Reward rules are not verified yet, so the
+# engine leaves this card out of comparisons. Only the name is from the source.
+rewards_verified: false
+network: []
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 0  # unverified: the source does not state this card's annual fee
+base_rate: 0
+rules: []
+exclusions: []
+min_txn_amount: 0
+last_verified: 2026-12-22
+source_url: https://indianbank.bank.in/en/credit-cards1

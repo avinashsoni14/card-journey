@@ -1,0 +1,17 @@
+card_id: axis_privilege
+name: "Axis Bank Privilege Credit Card"
+issuer: Axis Bank
+# Listed so users can find and save it. Reward rules are not verified yet, so the
+# engine leaves this card out of comparisons. Only the name and fee are from the source.
+rewards_verified: false
+network: []
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0
+annual_fee: 1500
+base_rate: 0
+rules: []
+exclusions: []
+min_txn_amount: 0
+last_verified: 2026-12-22
+source_url: https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf

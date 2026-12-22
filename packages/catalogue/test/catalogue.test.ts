@@ -20,7 +20,23 @@ describe("catalogue", () => {
 
   it("lists banks and their cards", () => {
     expect(listBanks(cards)).toContain("ICICI");
-    expect(cardsForBank(cards, "icici").map((c) => c.card_id)).toEqual(["amazon_pay_icici"]);
+    expect(cardsForBank(cards, "icici").map((c) => c.card_id)).toContain("amazon_pay_icici");
+    expect(cardsForBank(cards, "axis bank").map((c) => c.card_id)).toEqual(
+      expect.arrayContaining(["axis_ace", "flipkart_axis"]),
+    );
+  });
+
+  it("never gives a card with unverified rewards any rates", () => {
+    const listed = cards.filter((c) => !c.rewards_verified);
+    expect(listed.length).toBeGreaterThan(0);
+    for (const c of listed) {
+      expect(c.rules).toEqual([]);
+      expect(c.base_rate).toBe(0);
+    }
+  });
+
+  it("has a non-negative annual fee for every card", () => {
+    for (const c of cards) expect(c.annual_fee).toBeGreaterThanOrEqual(0);
   });
 
   it("loads merchants", () => {

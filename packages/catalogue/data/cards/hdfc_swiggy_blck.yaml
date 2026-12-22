@@ -1,0 +1,56 @@
+card_id: hdfc_swiggy_blck
+name: "Swiggy BLCK HDFC Bank Credit Card"
+issuer: HDFC Bank
+rewards_verified: true
+network: []              # unverified: HDFC Bank's T&C does not name the network
+type: credit
+reward_currency: cashback
+point_value_inr: 1.0     # cashback is posted to the card statement in ₹
+annual_fee: 1000          # from the Swiggy BLCK product page
+base_rate: 0.01
+highlight: 10% on Swiggy, 5% on top online stores (capped)
+# Source: Swiggy Ornge and BLCK combined T&C (published 4 March 2026), read 2026-12-22.
+# Swiggy app (Food, Instamart, Dineout) at the partner's merchant IDs: 10%, capped at ₹1,500 per billing cycle.
+# 5% on listed online merchants and MCCs: apparel, pharmacies, pet stores, personal care, Ola, Uber,
+# Reliance Retail, Vijay Sales, Croma, Paytm Travel, EaseMyTrip, Ixigo, Yatra, Ibibo, and online at
+# Amazon, Flipkart, Nykaa, Cleartrip, Ajio, Netflix, Hotstar, BookMyShow, Meesho. Only merchants in
+# merchants.yaml are modelled.
+# Each row has its own ₹1,500 cap per billing cycle.
+# Not modelled: the 1% on other spends is capped at ₹1,000 per cycle, but base_rate has no cap.
+# Accelerated cashback needs a transaction of at least ₹249 (₹100 for 1%). EMI, Smartpay, SmartBuy,
+# Swiggy Money wallet, Swiggy liquor and foreign-currency fees earn nothing. Extra instant discounts
+# at Cleartrip and Nykaa are merchant offers, not card rewards.
+rules:
+  - id: swiggy_10pct
+    match: { merchant: swiggy }
+    rate: 0.1
+    cap: 1500
+    cap_period: statement_cycle
+  - id: online_5pct
+    match: { merchant: amazon }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+  - id: online_5pct
+    match: { merchant: flipkart }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+  - id: online_5pct
+    match: { merchant: cleartrip }
+    rate: 0.05
+    cap: 1500
+    cap_period: statement_cycle
+exclusions:
+  - category: fuel
+  - category: rent
+  - category: wallet_load
+  - category: gift_cards
+  - category: jewellery
+  - category: government
+  - category: gaming
+  - category: education
+  - category: cash_advance
+min_txn_amount: 100
+last_verified: 2026-12-22
+source_url: https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdfs/Combined_TnCs_Ornge_and_BLCK.pdf
