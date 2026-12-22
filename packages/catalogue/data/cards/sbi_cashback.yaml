@@ -1,6 +1,7 @@
 card_id: sbi_cashback
 name: Cashback SBI Card
 issuer: SBI Card
+rewards_verified: true
 network: [VISA]          # unverified: SBI Card's official pages do not name the network
 type: credit
 reward_currency: cashback

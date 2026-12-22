@@ -1,6 +1,7 @@
 card_id: flipkart_axis
 name: Flipkart Axis Bank Credit Card
 issuer: Axis Bank
+rewards_verified: true
 network: [VISA, MASTERCARD]   # unverified: Axis Bank's official pages do not name the network
 type: credit
 reward_currency: cashback

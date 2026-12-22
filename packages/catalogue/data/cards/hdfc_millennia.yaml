@@ -1,6 +1,7 @@
 card_id: hdfc_millennia
 name: HDFC Bank Millennia Credit Card
 issuer: HDFC Bank
+rewards_verified: true
 network: [VISA, MASTERCARD]   # unverified: HDFC Bank's official pages do not name the network
 type: credit
 reward_currency: cashback

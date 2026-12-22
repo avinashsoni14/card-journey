@@ -1,6 +1,7 @@
 card_id: amazon_pay_icici
 name: Amazon Pay ICICI Bank Credit Card
 issuer: ICICI
+rewards_verified: true
 network: [VISA]
 type: credit
 reward_currency: cashback

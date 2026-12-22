@@ -1,6 +1,7 @@
 card_id: axis_ace
 name: Axis Bank ACE Credit Card
 issuer: Axis Bank
+rewards_verified: true
 network: [VISA]          # Axis Bank press release: launched with Google Pay and Visa
 type: credit
 reward_currency: cashback
