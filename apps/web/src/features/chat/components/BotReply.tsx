@@ -21,7 +21,7 @@ export function BotReply({ message, onAsk, onAddCard }: BotReplyProps) {
   const { reply } = message;
   switch (reply.kind) {
     case "recommendation":
-      return <RecommendationView recommendation={reply.recommendation} />;
+      return <RecommendationView place={reply.place} recommendation={reply.recommendation} />;
     case "card_benefits":
       return <CardBenefitsView card={reply.card} />;
     case "card_choices":

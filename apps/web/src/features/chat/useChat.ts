@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Profile, WalletCard } from "@card-journey/shared";
 import { sendChatMessage } from "./api";
+import { recentQuestions } from "./recentQuestions";
 import type { ChatMessage } from "./types";
 
 /** The conversation, kept in memory for this visit. */
@@ -15,7 +16,13 @@ export function useChat(wallet: WalletCard[], profile: Profile) {
       setLoading(true);
       setMessages((all) => [...all, { id: all.length, from: "user", text }]);
       try {
-        const reply = await sendChatMessage({ text, pending_text: pendingText.current, wallet, profile });
+        const reply = await sendChatMessage({
+          text,
+          pending_text: pendingText.current,
+          previous_texts: recentQuestions(messages),
+          wallet,
+          profile,
+        });
         pendingText.current = reply.kind === "follow_up" ? text : undefined;
         setMessages((all) => [...all, { id: all.length, from: "bot", reply }]);
       } catch (e) {
@@ -25,7 +32,7 @@ export function useChat(wallet: WalletCard[], profile: Profile) {
         setLoading(false);
       }
     },
-    [wallet, profile],
+    [messages, wallet, profile],
   );
 
   return { messages, loading, send };
