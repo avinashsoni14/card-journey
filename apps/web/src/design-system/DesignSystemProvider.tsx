@@ -7,7 +7,7 @@ import { theme } from "./theme";
 export function DesignSystemProvider({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider theme={theme}>
-      <CssBaseline />
+      <CssBaseline enableColorScheme />
       {children}
     </ThemeProvider>
   );
