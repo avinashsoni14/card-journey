@@ -49,6 +49,8 @@ export interface Card {
   last_verified: string;
   source_url: string;
   highlight?: string;
+  /** False for cards listed so users can find them, before their reward rules are verified. */
+  rewards_verified: boolean;
 }
 
 /** Time-bound offer (CLAUDE.md section 6.3). */
@@ -99,3 +101,37 @@ export interface Recommendation {
   best: CardResult | null;
   ranked: CardResult[];
 }
+
+/** One line of a card's benefits: what earns the rate, and its limits. */
+export interface CardBenefit {
+  label: string;
+  /** ₹ value earned per ₹ spent. */
+  rate: number;
+  cap: number | null;
+  cap_period: CapPeriod | null;
+}
+
+/** Plain summary of a catalogue card, for "what are the benefits of ...?". */
+export interface CardBenefits {
+  card_id: string;
+  name: string;
+  issuer: string;
+  annual_fee: number;
+  benefits: CardBenefit[];
+  base_rate: number;
+  exclusions: string[];
+  /** False when the reward rules are not verified yet, so benefits and base_rate say nothing. */
+  rewards_verified: boolean;
+  last_verified: string;
+  source_url: string;
+}
+
+/** Answer to one chat message. The front end decides how to show each kind. */
+export type ChatReply =
+  | { kind: "recommendation"; recommendation: Recommendation }
+  | { kind: "card_benefits"; card: CardBenefits }
+  | { kind: "card_choices"; cards: { card_id: string; name: string }[]; total: number }
+  | { kind: "card_not_found" }
+  | { kind: "follow_up"; missing: ("amount" | "merchant")[]; known_merchants: string[] }
+  | { kind: "empty_wallet" }
+  | { kind: "help" };

@@ -1,26 +1,24 @@
-// Web journey: wallet (bank -> cards, saved in this browser), Ask, Result.
-// The full result view comes next (CLAUDE.md section 4).
+// Web journey: header, card buttons, then the chat (CLAUDE.md section 4).
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { DesignSystemProvider } from "../design-system";
-import { RecommendSection } from "../features/recommend";
-import { WalletSection, useWallet } from "../features/wallet";
+import { ChatSection } from "../features/chat";
+import { WalletBar, useWallet } from "../features/wallet";
+import { AppHeader } from "./AppHeader";
 
 export function App() {
   const wallet = useWallet();
   return (
     <DesignSystemProvider>
-      <Container maxWidth="md" sx={{ py: 3 }}>
-        <Stack spacing={3}>
-          <div>
-            <Typography variant="h1">Card Journey</Typography>
-            <Typography color="text.secondary">Pick your cards, then ask which one to use.</Typography>
-          </div>
-          <WalletSection wallet={wallet} />
-          <RecommendSection wallet={wallet} />
-        </Stack>
-      </Container>
+      <Stack sx={{ height: "100dvh" }}>
+        <AppHeader />
+        <Container component="main" maxWidth="md" sx={{ flex: 1, minHeight: 0, py: { xs: 1, sm: 2 } }}>
+          <Stack spacing={1.5} sx={{ height: "100%" }}>
+            <WalletBar wallet={wallet} />
+            <ChatSection wallet={wallet} />
+          </Stack>
+        </Container>
+      </Stack>
     </DesignSystemProvider>
   );
 }

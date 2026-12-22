@@ -12,7 +12,8 @@ describe("api", () => {
   it("lists the catalogue for a bank", async () => {
     const res = await app.inject({ method: "GET", url: "/cards/catalogue?bank=ICICI" });
     expect(res.statusCode).toBe(200);
-    expect(res.json().cards[0].card_id).toBe("amazon_pay_icici");
+    const amazonPay = res.json().cards.find((c: { card_id: string }) => c.card_id === "amazon_pay_icici");
+    expect(amazonPay.rewards_verified).toBe(true);
   });
 
   it("recommends from free text", async () => {
@@ -41,5 +42,22 @@ describe("api", () => {
     expect(text).toContain("*Amazon Pay ICICI Bank Credit Card*");
     expect(text).toContain("₹6,000");
     expect(text.split("\n").length).toBeLessThanOrEqual(12);
+  });
+
+  it("searches the catalogue with a typo", async () => {
+    const res = await app.inject({ method: "GET", url: "/cards/catalogue?search=milenia" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().cards[0].card_id).toBe("hdfc_millennia");
+  });
+
+  it("answers a chat message", async () => {
+    const res = await app.inject({ method: "POST", url: "/chat", payload: { text: "benefits of axis ace", wallet } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ kind: "card_benefits", card: { card_id: "axis_ace" } });
+  });
+
+  it("rejects an empty chat message", async () => {
+    const res = await app.inject({ method: "POST", url: "/chat", payload: { text: "", wallet } });
+    expect(res.statusCode).toBe(400);
   });
 });

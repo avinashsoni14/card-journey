@@ -83,6 +83,14 @@ describe("rules", () => {
     expect(r.net_value_inr).toBe(5000);
   });
 
+  it("leaves cards with unverified rewards out of the comparison", () => {
+    const listed: Card = { ...icici, card_id: "listed_only", rewards_verified: false };
+    const r = evaluateCard(listed, { card_id: listed.card_id }, amazon70k, { amazon_prime: true });
+    expect(r.eligible).toBe(false);
+    expect(r.rule_applied).toBe("not_verified");
+    expect(r.net_value_inr).toBe(0);
+  });
+
   it("warns when rules are older than 60 days", () => {
     const old: Card = { ...icici, last_verified: "2026-09-01" };
     const r = evaluateCard(old, { card_id: old.card_id }, amazon70k, { amazon_prime: true });

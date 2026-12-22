@@ -7,7 +7,7 @@
 **Card Journey** is a card advisor that answers one question well, through **two journeys**:
 
 - **Journey A: WhatsApp chat bot** (section 3): ask in chat, get the best card in one reply.
-- **Journey B: Web app** (section 4): a website with a visual card picker, a query form and a detailed comparison view.
+- **Journey B: Web app** (section 4): a dark chat page with fuzzy card search, sample questions and a comparison of the owned cards.
 
 Both journeys share the **same backend**: one card catalogue and one rule engine. Wallets are kept per journey: the web app has **no sign-in** and keeps the wallet in the browser's local storage; WhatsApp keeps it server-side against the chat's mobile number. The two wallets are not linked.
 
@@ -105,54 +105,55 @@ Bot:  Best card: Amazon Pay ICICI
 
 ## 4. Journey B: Web app
 
-### 4.1 Pages
+### 4.1 Layout
 
-| Page | Purpose |
+One page that looks like a chat bot, in **dark mode**:
+
+| Part | Purpose |
 |---|---|
-| Landing | What it does, "Find my best card" button |
-| My cards (wallet) | Add, remove and view saved cards; profile toggles (Amazon Prime, etc.); "Forget my cards" |
-| Ask | Transaction form; result shown on the same page |
-| Result details | Full breakdown and comparison for one query |
-| History | Past queries and their answers (optional, v1.1) |
+| Header | Product name and tagline |
+| Card buttons, directly above the chat | **Add card** and **View my cards (n)** |
+| Chat | Questions and answers, sample questions, message box |
 
-### 4.2 Onboarding: adding cards
+### 4.2 Adding, viewing and removing cards
 
-Same rule as WhatsApp: cards are **selected from the catalogue, not typed**, and the user picks the **bank first**.
+Cards are **selected from the catalogue**, so every saved card maps to a card the rule engine knows. On the web the user finds them by **fuzzy search** (WhatsApp keeps the bank → card lists of section 3.1).
 
-1. "How many cards do you use?" (optional, a simple number stepper; it only shows progress like "2 of 4 added").
-2. **Bank grid:** tiles with bank logos (HDFC, SBI Card, ICICI, Axis, Kotak, Amex, IDFC FIRST, AU, ...), plus a search box to filter banks.
-3. Tap a bank → a **card grid for that bank** with card images, card name, annual fee and a one-line highlight ("5% on Amazon"). Cards are **multi-select checkboxes**, so several cards from one bank can be added at once.
-4. "Add cards from another bank" or "Done".
-5. **Review screen:** all selected cards; remove any; then profile questions that matter for those cards only (Prime member? card variant?).
-6. "My card isn't listed" link → request form (bank + card name) for the admin.
+- **Add card** opens a panel with a search box, bank filter chips and the matching cards as checkboxes. With an empty search it lists every card.
+- The search runs in the API (`/cards/catalogue?search=`). Every word must match, in any order, with typos allowed, against card name, bank, network, type, highlight and the shops the card rewards.
+- **View my cards** lists the saved cards, each with a **Remove** button, plus the Amazon Prime switch and "Forget my cards".
+- Cards with `rewards_verified: false` can be found and saved, and are marked "Rewards not verified yet" in the panels and in chat answers.
+- "My card isn't listed" request form: not built yet.
 
 No card numbers, CVV or expiry, ever.
 
-### 4.3 Asking a question
+### 4.3 Chat
 
-Form fields (with a free-text box as an alternative, parsed by the same query parser as WhatsApp):
+The web sends each message to `POST /chat` with the wallet and profile. The API answers with one `ChatReply` kind (`packages/shared`), and the web decides how to show it:
 
-- **Amount** (₹, with Indian digit grouping as you type)
-- **Merchant** (autocomplete from the merchant table: Amazon, Flipkart, Swiggy, ...) or **Category** if no merchant
-- **Online / In-store**
-- **EMI?** toggle
-- Advanced (collapsed): spend already made on each card this cycle, to apply caps accurately
+| Message | Reply kind |
+|---|---|
+| "70k on Amazon" | `recommendation` |
+| "What are the benefits of HDFC Millennia?" | `card_benefits`, or `card_choices` when several cards match, or `card_not_found` |
+| "best card for Amazon" | `follow_up`; the next message completes it through `pending_text` |
+| A spend question with no saved cards | `empty_wallet` |
+| Anything else | `help` |
 
-### 4.4 Result view
+Tappable **sample questions** sit above the message box. The benefits sample uses the user's own first card once they have one. The conversation is kept in memory only; history is v1.1.
 
-- **Top card banner:** card image, name, "You get approx. ₹3,500 (5%)", key condition.
-- **Comparison table:** every owned card, ranked, with columns: rule applied, reward, cap status, offers, net ₹ value, effective %.
-- **Expandable breakdown** per card (renders the rule engine trace from section 6.6).
-- **Split suggestion** when a cap cuts in.
-- **Active offers** for that merchant, including ones for cards the user does not own (marked "not in your wallet"; optional, v1.1).
-- "Rules last verified on <date>" note, with a warning if older than 60 days.
+### 4.4 Recommendation answer
+
+- **Best card** first: name, "You get approx. ₹3,500 back (5%)".
+- **Comparison table:** every owned card, ranked, with net ₹ value, effective % and any cap or data warning.
+- Later: breakdown per card, split suggestion, active offers.
 
 ### 4.5 Web-specific notes
 
 - Mobile-first responsive layout; most users will open it on a phone.
 - Show results instantly on the same page (no page reload).
+- **Fast first paint:** no images or web fonts, the dark background is set in `index.html` before any script loads, and the card panels are loaded on first use.
 - **No sign-in.** The wallet (selected cards + profile flags) is saved in the browser's `localStorage` under the versioned key `card-journey.wallet.v1`, so it survives reloads on that browser only. Only catalogue data is stored, never card numbers. "Forget my cards" removes the key ("delete my data").
-- The web app sends the wallet with each `/recommend` call; the API keeps no web wallet.
+- The web app sends the wallet with each `/chat` call; the API keeps no web wallet.
 
 ## 5. Query understanding (shared)
 
@@ -213,6 +214,7 @@ exclusions:                 # no rewards at all
 min_txn_amount: 0
 last_verified: 2026-12-01
 source_url: https://...     # issuer's official T&C page
+rewards_verified: true      # false = listed so users can find it, left out of comparisons
 ```
 
 ### 6.3 Offers data model (time-bound, stackable on top of card rewards)
@@ -292,7 +294,7 @@ The "details" command renders this trace in plain text.
                                │  │    (state machine, list/buttons,    │
                                │  │     WhatsApp text formatter)        │
                                │  ├── Web endpoints (REST)              │
-                               │  │    /cards/catalogue, /recommend     │
+                               │  │    /cards/catalogue, /chat          │
                                │  │    (web wallet lives in the browser)│
                                │  ├── Query parser (LLM → strict JSON)  │
                                │  ├── Rule engine (pure functions)      │
@@ -306,7 +308,7 @@ The "details" command renders this trace in plain text.
 
 - **One rule engine, two front doors.** Both journeys call the same `recommend(query, wallet, profile)` function and get the same ranked result + trace. Only the presentation differs.
 - **Wallets:** the web wallet lives in the browser's local storage (no sign-in, no accounts) and is sent with each request. The WhatsApp wallet is stored server-side against the number WhatsApp provides.
-- **Catalogue API:** `/cards/catalogue?bank=HDFC` returns the bank's cards with image, fee and highlight; used by the web card grid and the WhatsApp list builder alike.
+- **Catalogue API:** `/cards/catalogue?bank=HDFC` returns the bank's cards with fee and highlight, and `?search=` adds the fuzzy search; used by the web card search and the WhatsApp list builder alike.
 - WhatsApp Cloud API: 24-hour customer-service window; replies within the window are free-form text. Use interactive list/buttons for card selection.
 - Keep the rule engine a pure library with no I/O so it can be tested with fixtures.
 - Store as little personal data as possible; support "delete my data" on both journeys.
@@ -351,7 +353,7 @@ These rules apply to every change, by people or AI assistants.
 1. **Do not invent new patterns.** Before writing code, find the closest existing example in the repo and copy its structure, naming and style. If nothing fits, follow the standard for that layer below. A genuinely new pattern needs Avinash's agreement first and must then be added to this file.
 2. **One fixed pattern per kind of thing.** Use cases, repositories, routes, React features, hooks and design-system components each have exactly one shape, described in `apps/api/CLAUDE.md` and `apps/web/CLAUDE.md`. Follow it every time.
 3. **Backend: clean architecture.** Dependencies point inwards: `interfaces` → `application` → `domain`. Infrastructure implements domain ports. Business rules never import Fastify, file system, database or HTTP code.
-4. **Frontend: feature-wise folders.** Code for a feature (wallet, recommend, auth, history, ...) lives in `apps/web/src/features/<feature>/`. Features talk to each other only through their `index.ts`.
+4. **Frontend: feature-wise folders.** Code for a feature (wallet, chat, history, ...) lives in `apps/web/src/features/<feature>/`. Features talk to each other only through their `index.ts`.
 5. **Frontend: always use the design system, Material UI.** All UI is built from MUI components themed by `apps/web/src/design-system/theme.ts`, plus app composites in `design-system/`. No other UI library, no CSS files, no raw colours or pixel sizes in features.
 6. **Standards over cleverness:** TypeScript `strict`, no `any`, small functions with one job, descriptive names, no dead code, no commented-out code. Pure functions where possible.
 7. **Naming:** files `kebab-case.ts` in the backend and packages; React components `PascalCase.tsx`; hooks `useThing.ts`; types and classes `PascalCase`; functions and variables `camelCase`; data keys from the spec (`card_id`, `net_value_inr`) stay `snake_case`.

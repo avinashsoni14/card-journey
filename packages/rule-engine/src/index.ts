@@ -102,6 +102,12 @@ export function evaluateCard(
     warnings.push(`Rules last verified on ${card.last_verified}; may be outdated`);
   }
 
+  // 0. Listed cards whose reward rules are not verified yet are never compared.
+  if (!card.rewards_verified) {
+    warnings.push("Rewards for this card are not verified yet, so it is left out of the comparison");
+    return { ...base, eligible: false, rule_applied: "not_verified", rate: 0 };
+  }
+
   // 1. Eligibility
   if (query.category && card.exclusions.some((e) => e.category === query.category)) {
     warnings.push(`No rewards on ${query.category}`);
